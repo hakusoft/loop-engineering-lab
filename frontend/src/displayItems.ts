@@ -101,6 +101,9 @@ export const DISPLAY_ITEMS: DisplayItem[] = [
   // から本日の降水量合計を「もっと見る」に移す（Issue #712）。即時の判断
   // (傘が必要か等)は UmbrellaAdvice が既にカバーしている。
   { category: "降水・湿度", component: lazyMoreItem("PrecipitationSum"), tier: "more" },
+  // 今日の降水量だけだと多いか少ないか分かりにくいという声を受け、前日の
+  // 実績と比較できる項目を追加する（Issue #716）。PrecipitationSum の隣に置く。
+  { category: "降水・湿度", component: lazyMoreItem("PrecipitationSumYesterday"), tier: "more" },
   { category: "降水・湿度", component: lazyMoreItem("PrecipitationSumByType"), tier: "more" },
   { category: "降水・湿度", component: lazyMoreItem("SnowDepth"), tier: "more" },
   { category: "降水・湿度", component: lazyMoreItem("LaundryDryness"), tier: "more" },
