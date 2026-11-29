@@ -820,6 +820,35 @@ def fetch_forecast(
     return response.json()
 
 
+def fetch_yesterday_precipitation(
+    latitude: float = DEFAULT_LATITUDE,
+    longitude: float = DEFAULT_LONGITUDE,
+    timeout: float = 10.0,
+) -> dict[str, Any]:
+    """前日の降水量だけを別リクエストで取得する。
+
+    fetch_forecast() の DAILY_FIELDS は「daily[field][0] が本日分」という前提で
+    全項目を読んでおり、past_days を fetch_forecast() 側に足すとこの前提が崩れる
+    （Issue #716）。そのため past_days=1 はここだけの別リクエストに閉じ、
+    fetch_forecast() 側のインデックスには影響させない。past_days 自体は
+    fetch_hourly_series() で既に使われているパラメータ。
+    """
+    response = httpx.get(
+        OPEN_METEO_URL,
+        params={
+            "latitude": latitude,
+            "longitude": longitude,
+            "daily": "precipitation_sum",
+            "past_days": 1,
+            "forecast_days": 1,
+            "timezone": "Asia/Tokyo",
+        },
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 # 太陽光パネルの発電目安(global_tilted_irradiance)を求めるための想定値。
 # 各家庭の実際の設置角度は分からないため、一般的な傾斜屋根を想定した固定値
 # （南向き・30度）を使う。個別の設置には対応しない。
@@ -1452,6 +1481,23 @@ def _trough_value(timestamps: list[str], values: list[float | None]) -> dict[str
 def _format_fetched_at_display(fetched_at: datetime) -> str:
     """fetched_at を _format_observed_at_display と同じ読みやすい形式にする。"""
     return fetched_at.strftime("%Y-%m-%d %H:%M JST")
+
+
+def format_yesterday_precipitation(raw: dict[str, Any]) -> dict[str, Any]:
+    """fetch_yesterday_precipitation() の生レスポンスから前日の降水量を取り出す。
+
+    今日の降水量（precipitation_sum、format_forecast() 側）と比較できるように
+    する（Issue #716）。past_days=1 / forecast_days=1 のリクエストなので
+    daily の各配列は [前日, 本日] の2件になり、前日分は index 0。
+    """
+    daily = raw["daily"]
+    daily_units = raw.get("daily_units", {})
+    return {
+        "precipitation_sum_yesterday": {
+            "value": _round_precipitation(daily["precipitation_sum"][0]),
+            "unit": daily_units.get("precipitation_sum", "mm"),
+        },
+    }
 
 
 def _series_by_time(

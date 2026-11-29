@@ -6,8 +6,10 @@ from app.observability import init_sentry
 from app.weather import (
     fetch_forecast,
     fetch_hourly_series,
+    fetch_yesterday_precipitation,
     format_forecast,
     format_hourly_series,
+    format_yesterday_precipitation,
     weather_field_metadata,
     weather_series_field_metadata,
 )
@@ -24,8 +26,14 @@ def health() -> dict[str, str]:
 
 @app.get("/weather")
 def weather() -> dict:
-    """現在の天気を返す。"""
-    return format_forecast(fetch_forecast())
+    """現在の天気を返す。
+
+    前日の降水量は、本日分の daily[field][0] 前提を崩さないよう別リクエスト
+    （fetch_yesterday_precipitation）で取得し、ここでマージする（Issue #716）。
+    """
+    data = format_forecast(fetch_forecast())
+    data.update(format_yesterday_precipitation(fetch_yesterday_precipitation()))
+    return data
 
 
 @app.get("/weather/fields")

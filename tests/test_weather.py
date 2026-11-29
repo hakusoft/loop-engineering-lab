@@ -53,6 +53,7 @@ from app.weather import (
     _to_utc_timestamp,
     format_forecast,
     format_hourly_series,
+    format_yesterday_precipitation,
 )
 
 STUB_RESPONSE = {
@@ -319,6 +320,26 @@ def test_format_forecast_maps_values_and_units():
     assert result["prefecture_name_romaji"] == "Tokyo"
     assert result["city_name_romaji"] == "Chiyoda"
     assert result["elevation"] == {"value": 40.0, "unit": "m"}
+
+
+def test_format_yesterday_precipitation_reads_first_day_as_yesterday():
+    """past_days=1 / forecast_days=1 のレスポンスでは daily の index 0 が前日分。
+
+    fetch_forecast() 側（本日分が index 0 という前提）とは別のリクエストの
+    結果であり、互いのインデックスの意味を混同していないことを確認する
+    （Issue #716）。
+    """
+    raw = {
+        "daily": {
+            "time": ["2026-07-20", "2026-07-21"],
+            "precipitation_sum": [3.45, 12.5],
+        },
+        "daily_units": {"precipitation_sum": "mm"},
+    }
+
+    result = format_yesterday_precipitation(raw)
+
+    assert result["precipitation_sum_yesterday"] == {"value": 3.5, "unit": "mm"}
 
 
 def test_format_forecast_groups_location_and_precipitation_fields():

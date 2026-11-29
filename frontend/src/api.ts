@@ -118,6 +118,10 @@ export type WeatherResponse = {
   precipitation_probability_min: { value: number | null; unit: string };
   precipitation_hours: { value: number; unit: string };
   precipitation_sum: { value: number; unit: string };
+  // 前日の降水量との比較用。別リクエストで取得するため値自体は null になり
+  // 得ない想定だが、丸め関数は他の降水量項目と同じく null を素通りさせる
+  // 実装になっている（app/weather.py の _round_precipitation 参照）。
+  precipitation_sum_yesterday: { value: number; unit: string };
   rain_sum: { value: number; unit: string };
   showers_sum: { value: number; unit: string };
   snowfall_sum: { value: number; unit: string };
