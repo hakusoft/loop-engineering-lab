@@ -1,6 +1,35 @@
+import { useEffect, useState } from "react";
 import type { WeatherResponse } from "./api";
 import { ItemDescription } from "./ItemDescription";
 import { formatTemperatureValue } from "./formatTemperatureValue";
+
+// スマホで見るとまだ小さく感じるという声を受け、狭い画面では一番上の気温の
+// 文字サイズをさらに大きくする（Issue #724）。TemperatureChart.tsx の
+// isNarrowViewport と同じ判定（画面の向きに関わらずスマホ相当を検出するため、
+// innerWidth と innerHeight の小さい方＝短辺で判定。Issue #538と同じ理由）だが、
+// このコンポーネント専用に閉じて持つ（PC幅の見た目は変えない）。
+const NARROW_VIEWPORT_MAX_DIMENSION = 480;
+
+function isNarrowViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return Math.min(window.innerWidth, window.innerHeight) <= NARROW_VIEWPORT_MAX_DIMENSION;
+}
+
+function useIsNarrowViewport(): boolean {
+  const [isNarrow, setIsNarrow] = useState(isNarrowViewport);
+
+  useEffect(() => {
+    const onChange = () => setIsNarrow(isNarrowViewport());
+    window.addEventListener("resize", onChange);
+    window.addEventListener("orientationchange", onChange);
+    return () => {
+      window.removeEventListener("resize", onChange);
+      window.removeEventListener("orientationchange", onChange);
+    };
+  }, []);
+
+  return isNarrow;
+}
 
 // 表示ロジックを純関数に切り出す。値の丸め・単位の組み立てだけなのでテスト基盤は不要だが、
 // コンポーネントから分離しておくと後から検証しやすい。
@@ -27,6 +56,7 @@ export function CurrentTemperature({ data }: { data: WeatherResponse }) {
   // ダークモード（Issue #294 の forceDark）と食い違う組み合わせで判読不能に
   // なるため、App.tsx が実効テーマから設定する `--surface-background` を
   // 参照する（レビュー指摘）。
+  const isNarrow = useIsNarrowViewport();
   return (
     <>
       <p
@@ -35,7 +65,7 @@ export function CurrentTemperature({ data }: { data: WeatherResponse }) {
           top: 0,
           zIndex: 1,
           background: "var(--surface-background)",
-          fontSize: 136,
+          fontSize: isNarrow ? 168 : 136,
           fontWeight: 700,
           margin: "8px 0",
           lineHeight: 1,
