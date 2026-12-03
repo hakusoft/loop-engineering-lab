@@ -8,23 +8,31 @@ function formatMonthDay(date: string): string {
   return `${Number(month)}/${Number(day)}`;
 }
 
-// 表示ロジックを純関数に切り出す。値の丸め・単位の組み立てだけなのでテスト基盤は不要だが、
-// コンポーネントから分離しておくと後から検証しやすい。
-// Math.round(x * 10) / 10 だと値がちょうど整数のとき小数点以下が落ちて、
-// 現在の気温の表示と桁数がばらつく(Issue #528)。toFixed(1) で常に1桁に揃える。
-export function formatTemperatureRange(data: WeatherResponse): string {
-  const { value: max, unit, date } = data.temperature_max;
+// 最高・最低の差が大きい日が分かるようにしたいという声を受けて追加（Issue #726）。
+export function formatTemperatureDiff(data: WeatherResponse): string {
+  const { value: max, unit } = data.temperature_max;
   const { value: min } = data.temperature_min;
-  return `最高 ${formatTemperatureValue(max)}${unit} ・ 最低 ${formatTemperatureValue(min)}${unit}（${formatMonthDay(date)}）`;
+  return `差 ${formatTemperatureValue(max - min)}${unit}`;
 }
 
 export function TemperatureRange({ data }: { data: WeatherResponse }) {
+  const { value: max, unit, date } = data.temperature_max;
+  const { value: min } = data.temperature_min;
+
   return (
     <>
       <p style={{ color: "var(--text-secondary)", fontSize: 16, margin: "4px 0" }}>
-        {formatTemperatureRange(data)}
+        最高 {formatTemperatureValue(max)}
+        {unit} ・ 最低{" "}
+        {/* 寒い日は最低気温の方に注目したいという声を受け、最低側だけ太字にして
+            目立たせる(Issue #726)。 */}
+        <span style={{ fontWeight: 700 }}>
+          {formatTemperatureValue(min)}
+          {unit}
+        </span>
+        （{formatMonthDay(date)}） ・ {formatTemperatureDiff(data)}
       </p>
-      <ItemDescription text="本日の気温の最高・最低" />
+      <ItemDescription text="本日の気温の最高・最低（差は最高−最低）" />
     </>
   );
 }
