@@ -707,6 +707,42 @@ def test_format_hourly_series_includes_daily_condition():
     assert result["daily_condition"] == {"code": 0, "description": "快晴"}
 
 
+def test_format_hourly_series_labels_filters_series_and_by_time():
+    """labels を渡すと series / by_time がそれに含まれる系列だけに絞られる（Issue #730）。"""
+    result = format_hourly_series(STUB_SERIES, labels=["気温"])
+
+    assert [s["label"] for s in result["series"]] == ["気温"]
+    assert all(set(entry["values"].keys()) == {"気温"} for entry in result["by_time"])
+
+
+def test_format_hourly_series_labels_ignores_unknown_label():
+    """存在しないラベルを渡しても落ちず、単に該当する系列が無いだけになる。"""
+    result = format_hourly_series(STUB_SERIES, labels=["存在しない項目"])
+
+    assert result["series"] == []
+    assert all(entry["values"] == {} for entry in result["by_time"])
+
+
+def test_format_hourly_series_labels_does_not_affect_summary_fields():
+    """labels で絞り込んでも、サマリー部分（timestamps・daily_summary 等）は
+    絞り込みに関係なく常にフルで返る。"""
+    full = format_hourly_series(STUB_SERIES)
+    filtered = format_hourly_series(STUB_SERIES, labels=["気温"])
+
+    assert filtered["timestamps"] == full["timestamps"]
+    assert filtered["daily_summary"] == full["daily_summary"]
+    assert filtered["daily_condition"] == full["daily_condition"]
+
+
+def test_format_hourly_series_without_labels_returns_everything():
+    """labels を渡さない（None）既存の挙動は変わらない。"""
+    full = format_hourly_series(STUB_SERIES)
+    explicit_none = format_hourly_series(STUB_SERIES, labels=None)
+
+    assert explicit_none["series"] == full["series"]
+    assert explicit_none["by_time"] == full["by_time"]
+
+
 def test_series_keeps_units_separate_for_split_axes():
     """気温と湿度は単位が違うので、系列ごとに unit を持つ。"""
     result = format_hourly_series(STUB_SERIES)

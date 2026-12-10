@@ -1522,7 +1522,7 @@ def _series_by_time(
 
 
 def format_hourly_series(
-    raw: dict[str, Any], now: datetime | None = None
+    raw: dict[str, Any], now: datetime | None = None, labels: list[str] | None = None
 ) -> dict[str, Any]:
     """時系列の生 JSON を、1 つのチャートに重ねられる形に整える。
 
@@ -1534,6 +1534,14 @@ def format_hourly_series(
     データか分からないという声を受け、この整形処理を呼んだ時点の日本時間を
     fetched_at / fetched_at_display として付加する（Issue #650）。テストから
     固定時刻を注入できるよう now を引数で受け取る。
+
+    項目が増えて重く感じるという声を受け、よく使う系列だけに絞れる軽量
+    オプションを設ける（Issue #730）。labels に系列のラベル（例:「気温」）の
+    一覧を渡すと、series / by_time をそれに含まれるものだけに絞る。
+    timestamps や conditions、daily_summary 等の日次サマリーは系列の絞り込みに
+    関係なく常にフルで返す（サマリー自体は軽量なため）。labels が None（未指定）
+    なら全件を返す既存の挙動のまま。一致する系列が無いラベルは黙って無視する
+    （存在しない項目名を渡しても400にはしない）。
     """
     fetched_at = now if now is not None else datetime.now(JST)
     hourly = _dedupe_consecutive_hours(raw["hourly"])
@@ -1791,6 +1799,9 @@ def format_hourly_series(
         ]
         if s is not None
     ]
+    if labels is not None:
+        wanted = set(labels)
+        series_list = [s for s in series_list if s["label"] in wanted]
     series_by_time = _series_by_time(timestamps, series_list)
 
     return {

@@ -1,6 +1,6 @@
 """最小の FastAPI アプリ。ループが一周することの確認が目的。"""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 
 from app.observability import init_sentry
 from app.weather import (
@@ -47,13 +47,26 @@ def weather_fields() -> dict:
 
 
 @app.get("/weather/series")
-def weather_series() -> dict:
+def weather_series(
+    labels: str | None = Query(
+        None,
+        description=(
+            "絞り込みたい系列のラベル（/weather/series/fields が返すラベル。"
+            "例: 気温）をカンマ区切りで指定する。未指定なら全系列を返す。"
+        ),
+    ),
+) -> dict:
     """気温と湿度の時系列を返す。
 
     1 つのチャートに重ねて描ける形。系列ごとに unit と min/max を持つので、
     利用側で軸を分けられる。
+
+    項目が増えて重く感じるという声を受け、labels でよく使う系列だけに絞れる
+    軽量オプションを設ける（Issue #730）。timestamps 等のサマリー部分は
+    絞り込みに関係なく常にフルで返す。
     """
-    return format_hourly_series(fetch_hourly_series())
+    label_list = [label.strip() for label in labels.split(",") if label.strip()] if labels else None
+    return format_hourly_series(fetch_hourly_series(), labels=label_list)
 
 
 @app.get("/weather/series/fields")
