@@ -2582,6 +2582,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="freezingLevel"
             stroke="#4263eb"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2596,6 +2597,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="geopotentialHeight700hPa"
             stroke="#7c2d12"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2610,6 +2612,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="geopotentialHeight600hPa"
             stroke="#9a3412"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2624,6 +2627,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="geopotentialHeight500hPa"
             stroke="#c2410c"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2638,6 +2642,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="geopotentialHeight400hPa"
             stroke="#ea580c"
+            strokeDasharray="1 3"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2652,6 +2657,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="geopotentialHeight300hPa"
             stroke="#fb923c"
+            strokeDasharray="8 2 2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2726,6 +2732,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="soilMoisture"
             stroke={SECONDARY_SERIES_COLOR.soilMoisture}
+            strokeDasharray="2 2"
             strokeWidth={2}
             dot={false}
             isAnimationActive={false}
@@ -2781,6 +2788,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="vaporPressureDeficit"
             stroke="#d6336c"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2795,6 +2803,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity"
             stroke="#2c7be2"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2808,6 +2817,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity700hPa"
             stroke="#339af0"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2822,6 +2832,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity600hPa"
             stroke="#4dabf7"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2836,6 +2847,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity500hPa"
             stroke="#228be6"
+            strokeDasharray="1 3"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2850,6 +2862,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity400hPa"
             stroke="#1971c2"
+            strokeDasharray="8 2 2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2864,6 +2877,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity300hPa"
             stroke="#1864ab"
+            strokeDasharray="3 1 1 1"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2878,6 +2892,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="humidity850hPa"
             stroke="#1c7ed6"
+            strokeDasharray="5 2 1 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2892,6 +2907,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="precipitableWater"
             stroke={SECONDARY_SERIES_COLOR.precipitableWater}
+            strokeDasharray="4 4"
             strokeWidth={2}
             dot={false}
             isAnimationActive={false}
@@ -2920,6 +2936,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="showers"
             stroke="#fd7e14"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={3}
             dot={false}
@@ -2933,6 +2950,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="snow"
             stroke="#4dabf7"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={3}
             dot={false}
@@ -2946,6 +2964,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="snowDepth"
             stroke="#364fc7"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2960,6 +2979,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="precipitationProbability"
             stroke="#748ffc"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -2974,6 +2994,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="evapotranspiration"
             stroke="#099268"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3002,6 +3023,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="seaLevelPressure"
             stroke="#5f3dc4"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3016,6 +3038,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="cloudCover"
             stroke="#868e96"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3030,6 +3053,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="cloudCoverLow"
             stroke="#5c7cfa"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3044,6 +3068,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="cloudCoverMid"
             stroke="#adb5bd"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3058,6 +3083,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="cloudCoverHigh"
             stroke="#343a40"
+            strokeDasharray="1 3"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3072,6 +3098,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="convectiveInhibition"
             stroke="#862e9c"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3086,6 +3113,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="liftedIndex"
             stroke="#f06595"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3099,6 +3127,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="boundaryLayerHeight"
             stroke="#099268"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3114,6 +3143,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="windSpeed"
             stroke="#e64980"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3128,6 +3158,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="windDirection"
             stroke="#0ca678"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3142,6 +3173,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="windGusts"
             stroke="#f76707"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3482,6 +3514,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="uvIndex"
             stroke="#ffd43b"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3496,6 +3529,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="shortwaveRadiation"
             stroke="#fd7e14"
+            strokeDasharray="2 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3510,6 +3544,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="globalTiltedIrradiance"
             stroke="#d9480f"
+            strokeDasharray="6 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3524,6 +3559,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="sunshineDuration"
             stroke="#f59f00"
+            strokeDasharray="1 3"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
@@ -3538,6 +3574,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             type="monotone"
             dataKey="visibility"
             stroke="#1098ad"
+            strokeDasharray="4 4"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeWidth={2}
             dot={false}
