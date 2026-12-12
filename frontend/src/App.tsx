@@ -245,10 +245,31 @@ function CategoryGroup({
   );
 }
 
+// 「もっと見る」内の1項目。group は見出し表示用で、連続する項目が同じ
+// group なら1つの見出しの下にまとめる（Issue #732）。
+type MoreItem = { group?: string; node: ReactNode };
+
+// 連続する同じ group の項目をひとまとめにする。項目自体の並び順は変えない。
+function groupMoreItems(items: MoreItem[]): { group?: string; nodes: ReactNode[] }[] {
+  const groups: { group?: string; nodes: ReactNode[] }[] = [];
+  for (const item of items) {
+    const last = groups[groups.length - 1];
+    if (last && last.group === item.group) {
+      last.nodes.push(item.node);
+    } else {
+      groups.push({ group: item.group, nodes: [item.node] });
+    }
+  }
+  return groups;
+}
+
 // カテゴリを開いても項目が多すぎてどれが大事か分かりにくいという声を受け、
 // 主要項目（primary）だけを初期表示し、残りは「もっと見る」で展開する（Issue #274）。
 // 展開状態はカテゴリの開閉状態と同様に localStorage に保存し、次回訪問時も
 // 引き継ぐ（Issue #628）。保存が無い場合はカテゴリごとに閉じた状態がデフォルト。
+//
+// 「もっと見る」の中で項目が増えすぎてどれが大事か探しにくいという声を受け、
+// 項目を group ごとに小見出しで区切って表示する（Issue #732）。
 function ExpandableItems({
   storageKey,
   primary,
@@ -256,7 +277,7 @@ function ExpandableItems({
 }: {
   storageKey: string;
   primary: ReactNode[];
-  more: ReactNode[];
+  more: MoreItem[];
 }) {
   const [expanded, setExpanded] = useState(
     () => readStoredFlag(MORE_EXPANDED_STORAGE_PREFIX, storageKey) ?? false,
@@ -267,7 +288,23 @@ function ExpandableItems({
       {primary}
       {expanded && (
         <Suspense fallback={<p style={{ color: "var(--text-tertiary)", fontSize: 13 }}>読み込み中…</p>}>
-          {more}
+          {groupMoreItems(more).map((g, gi) => (
+            <div key={gi} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {g.group && (
+                <p
+                  style={{
+                    color: "var(--text-tertiary)",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    margin: 0,
+                  }}
+                >
+                  {g.group}
+                </p>
+              )}
+              {g.nodes}
+            </div>
+          ))}
         </Suspense>
       )}
       {more.length > 0 && (
@@ -871,7 +908,10 @@ export default function App() {
               .map(({ component: Item }, i) => <Item key={`primary-${i}`} data={weatherState.data} />);
             const more = items
               .filter((item) => item.tier === "more")
-              .map(({ component: Item }, i) => <Item key={`more-${i}`} data={weatherState.data} />);
+              .map(({ component: Item, group }, i) => ({
+                group,
+                node: <Item key={`more-${i}`} data={weatherState.data} />,
+              }));
             return (
               <CategoryGroup
                 key={category}
