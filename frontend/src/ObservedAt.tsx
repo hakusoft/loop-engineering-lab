@@ -1,4 +1,33 @@
+import { useEffect, useState } from "react";
 import type { WeatherResponse } from "./api";
+
+// スマホだと文字が小さくて読みにくいという声を受け、狭い画面では観測時刻の
+// 文字サイズを大きくする（Issue #735）。CurrentTemperature.tsx の
+// isNarrowViewport と同じ判定（画面の向きに関わらずスマホ相当を検出するため、
+// innerWidth と innerHeight の小さい方＝短辺で判定。Issue #538と同じ理由）だが、
+// このコンポーネント専用に閉じて持つ（PC幅の見た目は変えない）。
+const NARROW_VIEWPORT_MAX_DIMENSION = 480;
+
+function isNarrowViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return Math.min(window.innerWidth, window.innerHeight) <= NARROW_VIEWPORT_MAX_DIMENSION;
+}
+
+function useIsNarrowViewport(): boolean {
+  const [isNarrow, setIsNarrow] = useState(isNarrowViewport);
+
+  useEffect(() => {
+    const onChange = () => setIsNarrow(isNarrowViewport());
+    window.addEventListener("resize", onChange);
+    window.addEventListener("orientationchange", onChange);
+    return () => {
+      window.removeEventListener("resize", onChange);
+      window.removeEventListener("orientationchange", onChange);
+    };
+  }, []);
+
+  return isNarrow;
+}
 
 // 表示ロジックを純関数に切り出す。ISO8601 の "2026-07-21T09:00" を "7月21日 09:00 時点（日本時間）" にする。
 //
@@ -49,8 +78,9 @@ export function formatElapsedSince(iso: string, now: Date = nowInJst()): string 
 }
 
 export function ObservedAt({ data }: { data: WeatherResponse }) {
+  const isNarrow = useIsNarrowViewport();
   return (
-    <p style={{ color: "var(--text-tertiary)", fontSize: 14, margin: "0 0 8px" }}>
+    <p style={{ color: "var(--text-tertiary)", fontSize: isNarrow ? 16 : 14, margin: "0 0 8px" }}>
       {formatObservedAt(data.observed_at)}（{formatElapsedSince(data.observed_at)}）
     </p>
   );
