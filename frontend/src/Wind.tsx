@@ -62,7 +62,7 @@ export function formatWindDirectionLabel(data: WeatherResponse): string {
 // 基準に、風が吹いていく方向（吹いてくる方向の180°反対側）を指すように
 // 回転させる。
 export function windDirectionArrowRotation(fromDegrees: number): number {
-  return fromDegrees % 360;
+  return (fromDegrees + 180) % 360;
 }
 
 export function formatWindSpeedMax(data: WeatherResponse): string {
