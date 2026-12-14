@@ -56,6 +56,15 @@ export function formatWindDirectionLabel(data: WeatherResponse): string {
   return `${abbreviation}・${windSpeedDescription(data.wind_speed.value)}`;
 }
 
+// 方位の略号だけだとどちらから吹いているかパッとイメージしにくいという
+// 声を受け、矢印アイコンも添える（Issue #734）。wind_direction.value は
+// 気象の慣例どおり「風が吹いてくる方向」の度数（0=北）。矢印は上向き（北）を
+// 基準に、風が吹いていく方向（吹いてくる方向の180°反対側）を指すように
+// 回転させる。
+export function windDirectionArrowRotation(fromDegrees: number): number {
+  return (fromDegrees + 180) % 360;
+}
+
 export function formatWindSpeedMax(data: WeatherResponse): string {
   const { value, unit } = data.wind_speed_max;
   return `本日の最大風速 ${value.toFixed(1)}${unit}`;
@@ -79,6 +88,7 @@ export function formatWindDirectionDominant(data: WeatherResponse): string {
 
 export function Wind({ data }: { data: WeatherResponse }) {
   const notable = isWindSpeedNotable(data);
+  const rotation = windDirectionArrowRotation(data.wind_direction.value);
   return (
     <div style={{ margin: "0 0 8px" }}>
       <p
@@ -91,7 +101,15 @@ export function Wind({ data }: { data: WeatherResponse }) {
       >
         {formatWindSpeed(data)}
         {"　"}
-        <span style={{ fontSize: 18 }}>（{formatWindDirectionLabel(data)}）</span>
+        <span style={{ fontSize: 18 }}>
+          <span
+            aria-hidden="true"
+            style={{ display: "inline-block", transform: `rotate(${rotation}deg)` }}
+          >
+            ↑
+          </span>
+          {"　"}（{formatWindDirectionLabel(data)}）
+        </span>
       </p>
       <p style={{ color: "var(--text-tertiary)", fontSize: 13, margin: "0 0 2px" }}>
         {formatWindSpeedMax(data)}
