@@ -24,6 +24,7 @@ from app.weather import (
     HOURLY_FIELDS,
     FIELD_CATEGORIES,
     FIELD_UNITS,
+    UNIT_DESCRIPTIONS,
     NULLABLE_FIELD_REASONS,
     SERIES_LABEL_CATEGORIES,
     weather_field_metadata,
@@ -2638,6 +2639,17 @@ def test_field_units_are_subset_of_field_categories():
     assert set(FIELD_UNITS.keys()) <= set(FIELD_CATEGORIES.keys())
 
 
+def test_unit_descriptions_cover_every_non_empty_field_unit():
+    """UNIT_DESCRIPTIONS は FIELD_UNITS が使う単位記号（空文字列を除く）を全てカバーする。
+
+    単位記号が何の略か分からないという声を受けて追加した対応表(Issue #736)。
+    説明が漏れると /weather/fields の unit_descriptions にキーが無いまま
+    (フロントで None 扱いになる)なので、ここで全件カバーを保証する。
+    """
+    unit_symbols = {unit for unit in FIELD_UNITS.values() if unit}
+    assert unit_symbols <= set(UNIT_DESCRIPTIONS.keys())
+
+
 def test_series_label_categories_cover_every_format_hourly_series_label():
     """SERIES_LABEL_CATEGORIES に format_hourly_series() の全系列のラベルがある。
 
@@ -2674,3 +2686,5 @@ def test_weather_field_metadata_returns_categories_and_nullable_reasons():
     assert result["units"]["pressure"] == "hPa"
     assert result["units"]["wind_speed"] == "km/h"
     assert "location_name" not in result["units"]
+    assert result["unit_descriptions"]["hPa"] == "ヘクトパスカル"
+    assert result["unit_descriptions"]["km/h"] == "時速キロメートル"
