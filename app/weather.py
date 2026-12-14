@@ -678,16 +678,38 @@ FIELD_UNITS: dict[str, str] = {
 }
 
 
+# 単位(FIELD_UNITS)の記号だけだと何の略か分からないという声を受け、単位記号→
+# 簡単な説明の対応表も返せるようにする（Issue #736）。キーは FIELD_UNITS の
+# 値（単位記号）の集合で、単位を持たない項目（空文字列）は対象外。
+UNIT_DESCRIPTIONS: dict[str, str] = {
+    "m": "メートル",
+    "°C": "摂氏",
+    "kPa": "キロパスカル",
+    "km/h": "時速キロメートル",
+    "°": "度（方位角、0が北）",
+    "%": "パーセント",
+    "m³/m³": "立方メートル毎立方メートル（体積に対する割合）",
+    "mm": "ミリメートル",
+    "h": "時間",
+    "cm": "センチメートル",
+    "hPa": "ヘクトパスカル",
+    "W/m²": "ワット毎平方メートル",
+    "MJ/m²": "メガジュール毎平方メートル",
+}
+
+
 def weather_field_metadata() -> dict[str, Any]:
     """/weather の各項目について、カテゴリ・null になり得る理由・単位を返す。
 
     /weather 自体のレスポンス構造は変えず、別のエンドポイントとして提供する
-    （Issue #605）。単位(units)は後から追加した（Issue #681）。
+    （Issue #605）。単位(units)は後から追加した（Issue #681）。単位記号の
+    簡単な説明(unit_descriptions)はさらに後から追加した（Issue #736）。
     """
     return {
         "categories": dict(FIELD_CATEGORIES),
         "nullable_fields": dict(NULLABLE_FIELD_REASONS),
         "units": dict(FIELD_UNITS),
+        "unit_descriptions": dict(UNIT_DESCRIPTIONS),
     }
 
 
