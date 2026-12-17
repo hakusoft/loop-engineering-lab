@@ -412,6 +412,7 @@ HOURLY_FIELDS = [
     "temperature_500hPa",
     "temperature_400hPa",
     "temperature_300hPa",
+    "temperature_200hPa",
     "freezing_level_height",
     "geopotential_height_700hPa",
     "geopotential_height_600hPa",
@@ -732,6 +733,7 @@ SERIES_LABEL_CATEGORIES: dict[str, str] = {
     "500hPaの気温": "気温",
     "400hPaの気温": "気温",
     "300hPaの気温": "気温",
+    "200hPaの気温": "気温",
     "体感温度": "気温",
     "露点温度": "気温",
     "湿球温度": "気温",
@@ -1760,6 +1762,10 @@ def format_hourly_series(
             # 400hPaまで見られるようになった一方、300hPaも追加してほしいという
             # 声を受けて追加する（Issue #644）。
             _series("temperature_300hPa", "300hPaの気温", "°C"),
+            # 300hPaまで見られるようになった一方、旅客機が飛ぶ高さ(200hPa)の
+            # 風向き・風速は既にある（Issue #705）ので、同じ高さの気温も
+            # 見たいという声を受けて追加する（Issue #742）。
+            _series("temperature_200hPa", "200hPaの気温", "°C"),
             _series("freezing_level_height", "凍結高度", "m"),
             _series("geopotential_height_700hPa", "700hPaの高度", "m"),
             _series("geopotential_height_600hPa", "600hPaの高度", "m"),
