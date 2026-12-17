@@ -1522,6 +1522,22 @@ def format_yesterday_precipitation(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def filter_weather_fields(
+    data: dict[str, Any], fields: list[str] | None
+) -> dict[str, Any]:
+    """/weather のレスポンスを、指定された項目名だけに絞る。
+
+    毎回全項目が返って重いという声を受け、/weather/series の labels
+    （Issue #730）と同じ考え方の軽量オプションを設ける（Issue #740）。
+    fields が None（未指定）なら絞り込まず全件を返す。存在しない項目名は
+    labels と同じ方針で黙って無視し、400にはしない。
+    """
+    if fields is None:
+        return data
+    field_set = set(fields)
+    return {key: value for key, value in data.items() if key in field_set}
+
+
 def _series_by_time(
     timestamps: list[str], series_list: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
