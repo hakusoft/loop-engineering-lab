@@ -567,6 +567,7 @@ FIELD_CATEGORIES: dict[str, str] = {
     "sunshine_duration": "日照・時刻",
     "observed_at": "日照・時刻",
     "observed_at_display": "日照・時刻",
+    "observed_at_display_ja": "日照・時刻",
     "is_day": "日照・時刻",
 }
 
@@ -935,6 +936,16 @@ def _format_observed_at_display(observed_at: str) -> str:
     return datetime.fromisoformat(observed_at).strftime("%Y-%m-%d %H:%M JST")
 
 
+def _format_observed_at_display_ja(observed_at: str) -> str:
+    """observed_at を「12月17日 7時33分」のような日本語表記にする（Issue #741）。
+
+    既存の observed_at_display（例: 2026-12-17 07:33 JST）とは別の表記を
+    求める声を受けて追加する。observed_at_display 自体は変更しない。
+    """
+    dt = datetime.fromisoformat(observed_at)
+    return f"{dt.month}月{dt.day}日 {dt.hour}時{dt.minute:02d}分"
+
+
 def _to_utc_timestamp(jst_timestamp: str) -> str:
     """/weather/series の timestamps（JSTの地方時、オフセット無し）をUTCに変換する。
 
@@ -984,6 +995,9 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
         # 声を受け、読みやすい形式を別フィールドで追加する（Issue #612）。
         # observed_at 自体は既存利用者を壊さないよう変更しない。
         "observed_at_display": _format_observed_at_display(current["time"]),
+        # 日本語の日付表記（「12月17日 7時33分」）でも見たいという声を受け、
+        # observed_at_display とは別のフィールドで追加する（Issue #741）。
+        "observed_at_display_ja": _format_observed_at_display_ja(current["time"]),
         "coordinates": {
             "latitude": _round_coordinate(raw["latitude"]),
             "longitude": _round_coordinate(raw["longitude"]),
