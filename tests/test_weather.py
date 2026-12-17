@@ -469,6 +469,7 @@ STUB_SERIES = {
         "temperature_500hPa": "°C",
         "temperature_400hPa": "°C",
         "temperature_300hPa": "°C",
+        "temperature_200hPa": "°C",
         "freezing_level_height": "m",
         "geopotential_height_700hPa": "m",
         "geopotential_height_600hPa": "m",
@@ -556,6 +557,7 @@ STUB_SERIES = {
         "temperature_500hPa": [-4.2, -4.8, -5.3],
         "temperature_400hPa": [-16.8, -17.5, -18.2],
         "temperature_300hPa": [-30.4, -31.2, -32.0],
+        "temperature_200hPa": [-42.5, -43.3, -44.1],
         "freezing_level_height": [3200.0, 3100.0, 3000.0],
         "geopotential_height_700hPa": [3120.0, 3105.0, 3090.0],
         "geopotential_height_600hPa": [4410.0, 4395.0, 4380.0],
@@ -759,6 +761,7 @@ def test_series_keeps_units_separate_for_split_axes():
     temperature_500hPa = by_label["500hPaの気温"]
     temperature_400hPa = by_label["400hPaの気温"]
     temperature_300hPa = by_label["300hPaの気温"]
+    temperature_200hPa = by_label["200hPaの気温"]
     freezing_level = by_label["凍結高度"]
     geopotential_height_700hPa = by_label["700hPaの高度"]
     geopotential_height_600hPa = by_label["600hPaの高度"]
@@ -849,6 +852,8 @@ def test_series_keeps_units_separate_for_split_axes():
     assert temperature_400hPa["unit"] == "°C"
     assert temperature_300hPa["label"] == "300hPaの気温"
     assert temperature_300hPa["unit"] == "°C"
+    assert temperature_200hPa["label"] == "200hPaの気温"
+    assert temperature_200hPa["unit"] == "°C"
     assert freezing_level["label"] == "凍結高度"
     assert freezing_level["unit"] == "m"
     assert geopotential_height_700hPa["label"] == "700hPaの高度"
@@ -1000,6 +1005,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     temperature_500hPa = by_label["500hPaの気温"]
     temperature_400hPa = by_label["400hPaの気温"]
     temperature_300hPa = by_label["300hPaの気温"]
+    temperature_200hPa = by_label["200hPaの気温"]
     freezing_level = by_label["凍結高度"]
     geopotential_height_700hPa = by_label["700hPaの高度"]
     geopotential_height_600hPa = by_label["600hPaの高度"]
@@ -1079,6 +1085,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     assert (temperature_500hPa["min"], temperature_500hPa["max"]) == (-5.3, -4.2)
     assert (temperature_400hPa["min"], temperature_400hPa["max"]) == (-18.2, -16.8)
     assert (temperature_300hPa["min"], temperature_300hPa["max"]) == (-32.0, -30.4)
+    assert (temperature_200hPa["min"], temperature_200hPa["max"]) == (-44.1, -42.5)
     assert (freezing_level["min"], freezing_level["max"]) == (3000.0, 3200.0)
     assert (geopotential_height_700hPa["min"], geopotential_height_700hPa["max"]) == (3090.0, 3120.0)
     assert (geopotential_height_600hPa["min"], geopotential_height_600hPa["max"]) == (4380.0, 4410.0)
