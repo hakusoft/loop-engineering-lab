@@ -52,6 +52,7 @@ from app.weather import (
     _zero_solar_radiation_at_night,
     _dedupe_consecutive_hours,
     _to_utc_timestamp,
+    filter_weather_fields,
     format_forecast,
     format_hourly_series,
     format_yesterday_precipitation,
@@ -341,6 +342,32 @@ def test_format_yesterday_precipitation_reads_first_day_as_yesterday():
     result = format_yesterday_precipitation(raw)
 
     assert result["precipitation_sum_yesterday"] == {"value": 3.5, "unit": "mm"}
+
+
+def test_filter_weather_fields_keeps_only_requested_keys():
+    """fields を渡すと、指定した項目名だけに絞られる（Issue #740）。"""
+    data = {"temperature": {"value": 20.1, "unit": "°C"}, "humidity": {"value": 50, "unit": "%"}}
+
+    result = filter_weather_fields(data, ["temperature"])
+
+    assert result == {"temperature": {"value": 20.1, "unit": "°C"}}
+
+
+def test_filter_weather_fields_ignores_unknown_field_name():
+    """存在しない項目名を渡しても落ちず、単に該当する項目が無いだけになる
+    （/weather/series の labels と同じ方針）。"""
+    data = {"temperature": {"value": 20.1, "unit": "°C"}}
+
+    result = filter_weather_fields(data, ["存在しない項目"])
+
+    assert result == {}
+
+
+def test_filter_weather_fields_without_fields_returns_everything():
+    """fields を渡さない（None）既存の挙動は変わらない。"""
+    data = {"temperature": {"value": 20.1, "unit": "°C"}, "humidity": {"value": 50, "unit": "%"}}
+
+    assert filter_weather_fields(data, None) == data
 
 
 def test_format_forecast_groups_location_and_precipitation_fields():
