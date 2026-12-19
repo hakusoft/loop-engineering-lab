@@ -499,6 +499,8 @@ STUB_SERIES = {
         "temperature_300hPa": "°C",
         "temperature_200hPa": "°C",
         "freezing_level_height": "m",
+        "geopotential_height_925hPa": "m",
+        "geopotential_height_850hPa": "m",
         "geopotential_height_700hPa": "m",
         "geopotential_height_600hPa": "m",
         "geopotential_height_500hPa": "m",
@@ -587,6 +589,8 @@ STUB_SERIES = {
         "temperature_300hPa": [-30.4, -31.2, -32.0],
         "temperature_200hPa": [-42.5, -43.3, -44.1],
         "freezing_level_height": [3200.0, 3100.0, 3000.0],
+        "geopotential_height_925hPa": [760.0, 755.0, 750.0],
+        "geopotential_height_850hPa": [1510.0, 1505.0, 1500.0],
         "geopotential_height_700hPa": [3120.0, 3105.0, 3090.0],
         "geopotential_height_600hPa": [4410.0, 4395.0, 4380.0],
         "geopotential_height_500hPa": [5820.0, 5805.0, 5790.0],
@@ -791,6 +795,8 @@ def test_series_keeps_units_separate_for_split_axes():
     temperature_300hPa = by_label["300hPaの気温"]
     temperature_200hPa = by_label["200hPaの気温"]
     freezing_level = by_label["凍結高度"]
+    geopotential_height_925hPa = by_label["925hPaの高度"]
+    geopotential_height_850hPa = by_label["850hPaの高度"]
     geopotential_height_700hPa = by_label["700hPaの高度"]
     geopotential_height_600hPa = by_label["600hPaの高度"]
     geopotential_height_500hPa = by_label["500hPaの高度"]
@@ -884,6 +890,10 @@ def test_series_keeps_units_separate_for_split_axes():
     assert temperature_200hPa["unit"] == "°C"
     assert freezing_level["label"] == "凍結高度"
     assert freezing_level["unit"] == "m"
+    assert geopotential_height_925hPa["label"] == "925hPaの高度"
+    assert geopotential_height_925hPa["unit"] == "m"
+    assert geopotential_height_850hPa["label"] == "850hPaの高度"
+    assert geopotential_height_850hPa["unit"] == "m"
     assert geopotential_height_700hPa["label"] == "700hPaの高度"
     assert geopotential_height_700hPa["unit"] == "m"
     assert geopotential_height_600hPa["label"] == "600hPaの高度"
@@ -1035,6 +1045,8 @@ def test_series_exposes_min_max_for_axis_scaling():
     temperature_300hPa = by_label["300hPaの気温"]
     temperature_200hPa = by_label["200hPaの気温"]
     freezing_level = by_label["凍結高度"]
+    geopotential_height_925hPa = by_label["925hPaの高度"]
+    geopotential_height_850hPa = by_label["850hPaの高度"]
     geopotential_height_700hPa = by_label["700hPaの高度"]
     geopotential_height_600hPa = by_label["600hPaの高度"]
     geopotential_height_500hPa = by_label["500hPaの高度"]
@@ -1115,6 +1127,8 @@ def test_series_exposes_min_max_for_axis_scaling():
     assert (temperature_300hPa["min"], temperature_300hPa["max"]) == (-32.0, -30.4)
     assert (temperature_200hPa["min"], temperature_200hPa["max"]) == (-44.1, -42.5)
     assert (freezing_level["min"], freezing_level["max"]) == (3000.0, 3200.0)
+    assert (geopotential_height_925hPa["min"], geopotential_height_925hPa["max"]) == (750.0, 760.0)
+    assert (geopotential_height_850hPa["min"], geopotential_height_850hPa["max"]) == (1500.0, 1510.0)
     assert (geopotential_height_700hPa["min"], geopotential_height_700hPa["max"]) == (3090.0, 3120.0)
     assert (geopotential_height_600hPa["min"], geopotential_height_600hPa["max"]) == (4380.0, 4410.0)
     assert (geopotential_height_500hPa["min"], geopotential_height_500hPa["max"]) == (5790.0, 5820.0)

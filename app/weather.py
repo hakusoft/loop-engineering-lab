@@ -414,6 +414,8 @@ HOURLY_FIELDS = [
     "temperature_300hPa",
     "temperature_200hPa",
     "freezing_level_height",
+    "geopotential_height_925hPa",
+    "geopotential_height_850hPa",
     "geopotential_height_700hPa",
     "geopotential_height_600hPa",
     "geopotential_height_500hPa",
@@ -739,6 +741,8 @@ SERIES_LABEL_CATEGORIES: dict[str, str] = {
     "湿球温度": "気温",
     "飽差(VPD)": "気温",
     "凍結高度": "環境",
+    "925hPaの高度": "環境",
+    "850hPaの高度": "環境",
     "700hPaの高度": "環境",
     "600hPaの高度": "環境",
     "500hPaの高度": "環境",
@@ -1767,6 +1771,10 @@ def format_hourly_series(
             # 見たいという声を受けて追加する（Issue #742）。
             _series("temperature_200hPa", "200hPaの気温", "°C"),
             _series("freezing_level_height", "凍結高度", "m"),
+            # 気温・風は既に925hPa・850hPaまで見られる一方、高度は700hPaまでだった
+            # という声を受けて追加する（Issue #750）。
+            _series("geopotential_height_925hPa", "925hPaの高度", "m"),
+            _series("geopotential_height_850hPa", "850hPaの高度", "m"),
             _series("geopotential_height_700hPa", "700hPaの高度", "m"),
             _series("geopotential_height_600hPa", "600hPaの高度", "m"),
             _series("geopotential_height_500hPa", "500hPaの高度", "m"),
