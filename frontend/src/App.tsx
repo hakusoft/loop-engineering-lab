@@ -238,7 +238,9 @@ function CategoryGroup({
           📌
         </button>
       </summary>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 8 }}>
+      {/* 開いた直後に主要項目がいろいろ並んで密集して見えるという声を受け、
+          項目間の余白を広げる（項目数・順序は変えない、Issue #746）。 */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 22, marginTop: 10 }}>
         {children}
       </div>
     </details>
