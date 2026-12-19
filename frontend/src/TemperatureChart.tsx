@@ -2241,6 +2241,11 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
           />
         )}
         <Tooltip
+          // スマホのタップで狙った時間を押しにくいという声を受け、反応した位置を
+          // 示す縦線を既定の細い線から太い半透明の帯に変える。実際に反応する
+          // 時刻（最も近いデータ点）自体は変えず、見た目の分かりやすさだけを
+          // 上げる（Issue #752）。
+          cursor={{ stroke: colors.grid, strokeWidth: 24, strokeOpacity: 0.35 }}
           formatter={(v: number, name: string) => {
             const unit =
               name === "気温"
@@ -2424,6 +2429,10 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
           stroke={colors.temperature}
           strokeWidth={temperatureLineWidth}
           dot={false}
+          // スマホのタップで狙った時間を押しにくいという声を受け、タップした
+          // 位置に出る点を既定より大きくし、どこに反応したか分かりやすくする
+          // （Issue #752）。当たり判定自体（最も近い時刻への反応）は変えない。
+          activeDot={{ r: 7 }}
           isAnimationActive={false}
           name="気温"
         />
