@@ -82,6 +82,10 @@ export function ObservedAt({ data }: { data: WeatherResponse }) {
   return (
     <p style={{ color: "var(--text-tertiary)", fontSize: isNarrow ? 16 : 14, margin: "0 0 8px" }}>
       {formatObservedAt(data.observed_at)}（{formatElapsedSince(data.observed_at)}）
+      {/* API側にだけあった日本語表記（observed_at_display_ja）を画面にも表示する
+          という声を受けて追加する（Issue #748）。既存の表示は変えない。 */}
+      <br />
+      {data.observed_at_display_ja}
     </p>
   );
 }
