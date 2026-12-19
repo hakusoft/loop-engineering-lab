@@ -154,6 +154,7 @@ export type WeatherResponse = {
   };
   is_day: boolean;
   observed_at: string;
+  observed_at_display_ja: string;
   location_name: string;
   prefecture_name: string;
   city_name: string;
