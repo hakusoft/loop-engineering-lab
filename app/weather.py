@@ -438,6 +438,7 @@ HOURLY_FIELDS = [
     "relative_humidity_400hPa",
     "relative_humidity_300hPa",
     "relative_humidity_850hPa",
+    "relative_humidity_925hPa",
     "total_column_integrated_water_vapour",
     "precipitation",
     "rain",
@@ -760,6 +761,7 @@ SERIES_LABEL_CATEGORIES: dict[str, str] = {
     "400hPaの湿度": "降水・湿度",
     "300hPaの湿度": "降水・湿度",
     "850hPaの湿度": "降水・湿度",
+    "925hPaの湿度": "降水・湿度",
     "可降水量": "降水・湿度",
     "雨量": "降水・湿度",
     "にわか雨量": "降水・湿度",
@@ -1802,6 +1804,9 @@ def format_hourly_series(
             # 850hPa気温は既にあり、700hPaの湿度も見られるようになった一方、
             # 850hPaの湿度が無いという声を受けて追加する（Issue #576）。
             _series("relative_humidity_850hPa", "850hPaの湿度", "%"),
+            # 気温・風は925hPaまで見られる一方、湿度は850hPaで止まっていたという
+            # 声を受けて追加する（Issue #757）。
+            _series("relative_humidity_925hPa", "925hPaの湿度", "%"),
             _series("total_column_integrated_water_vapour", "可降水量", "mm"),
             _series("rain", "雨量", "mm"),
             # まとまった雨なのか一時的な雨なのか時間帯ごとに見分けたいという
