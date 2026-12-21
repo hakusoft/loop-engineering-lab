@@ -51,6 +51,7 @@ function toChartData(data: SeriesResponse) {
   const humidity400hPa = data.series.find((s) => s.label === "400hPaの湿度");
   const humidity300hPa = data.series.find((s) => s.label === "300hPaの湿度");
   const humidity850hPa = data.series.find((s) => s.label === "850hPaの湿度");
+  const humidity925hPa = data.series.find((s) => s.label === "925hPaの湿度");
   const precipitableWater = data.series.find((s) => s.label === "可降水量");
   const rain = data.series.find((s) => s.label === "雨量");
   const showers = data.series.find((s) => s.label === "にわか雨量");
@@ -141,6 +142,7 @@ function toChartData(data: SeriesResponse) {
       humidity400hPa: undefined,
       humidity300hPa: undefined,
       humidity850hPa: undefined,
+      humidity925hPa: undefined,
       precipitableWater: undefined,
       rain: undefined,
       showers: undefined,
@@ -226,6 +228,7 @@ function toChartData(data: SeriesResponse) {
     humidity400hPa: humidity400hPa?.values[i] ?? null,
     humidity300hPa: humidity300hPa?.values[i] ?? null,
     humidity850hPa: humidity850hPa?.values[i] ?? null,
+    humidity925hPa: humidity925hPa?.values[i] ?? null,
     precipitableWater: precipitableWater?.values[i] ?? null,
     rain: rain?.values[i] ?? null,
     showers: showers?.values[i] ?? null,
@@ -314,6 +317,7 @@ function toChartData(data: SeriesResponse) {
     humidity400hPa,
     humidity300hPa,
     humidity850hPa,
+    humidity925hPa,
     precipitableWater,
     rain,
     showers,
@@ -739,6 +743,7 @@ const SECONDARY_SERIES = [
   { key: "humidity400hPa", label: "400hPaの湿度", category: "降水・湿度" },
   { key: "humidity300hPa", label: "300hPaの湿度", category: "降水・湿度" },
   { key: "humidity850hPa", label: "850hPaの湿度", category: "降水・湿度" },
+  { key: "humidity925hPa", label: "925hPaの湿度", category: "降水・湿度" },
   { key: "precipitableWater", label: "可降水量", category: "降水・湿度" },
   { key: "snowDepth", label: "積雪の深さ", category: "降水・湿度" },
   { key: "precipitationProbability", label: "降水確率", category: "降水・湿度" },
@@ -848,6 +853,7 @@ const SECONDARY_SERIES_COLOR: Record<SecondarySeriesKey, string> = {
   humidity400hPa: "#1971c2",
   humidity300hPa: "#1864ab",
   humidity850hPa: "#1c7ed6",
+  humidity925hPa: "#1098ad",
   precipitableWater: "#0c8599",
   snowDepth: "#364fc7",
   precipitationProbability: "#748ffc",
@@ -1106,6 +1112,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
     humidity400hPa,
     humidity300hPa,
     humidity850hPa,
+    humidity925hPa,
     precipitableWater,
     rain,
     showers,
@@ -1265,6 +1272,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             return Boolean(humidity300hPa);
           case "humidity850hPa":
             return Boolean(humidity850hPa);
+          case "humidity925hPa":
+            return Boolean(humidity925hPa);
           case "precipitableWater":
             return Boolean(precipitableWater);
           case "snowDepth":
@@ -1529,6 +1538,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
   const showHumidity400hPa = humidity400hPa && visibleSecondary.has("humidity400hPa");
   const showHumidity300hPa = humidity300hPa && visibleSecondary.has("humidity300hPa");
   const showHumidity850hPa = humidity850hPa && visibleSecondary.has("humidity850hPa");
+  const showHumidity925hPa = humidity925hPa && visibleSecondary.has("humidity925hPa");
   const showPrecipitableWater = precipitableWater && visibleSecondary.has("precipitableWater");
   const showSnowDepth = snowDepth && visibleSecondary.has("snowDepth");
   const showPrecipitationProbability = precipitationProbability && visibleSecondary.has("precipitationProbability");
@@ -1909,6 +1919,10 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
         {showHumidity850hPa && (
           // 850hPaの湿度も0〜100%固定なので、700hPaの湿度と同じく固定スケールの軸にする。
           <YAxis yAxisId="humidity850hPa" hide domain={[0, 100]} />
+        )}
+        {showHumidity925hPa && (
+          // 925hPaの湿度も0〜100%固定なので、850hPaの湿度と同じく固定スケールの軸にする。
+          <YAxis yAxisId="humidity925hPa" hide domain={[0, 100]} />
         )}
         {showPrecipitableWater && (
           // 可降水量も他系列と単位・スケールが違うので、独立した軸にする。
@@ -2314,6 +2328,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
                     ? humidity300hPa?.unit
                     : name === "850hPaの湿度"
                     ? humidity850hPa?.unit
+                    : name === "925hPaの湿度"
+                    ? humidity925hPa?.unit
                     : name === "可降水量"
                     ? precipitableWater?.unit
                     : name === "雨量"
@@ -2907,6 +2923,21 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             dot={false}
             isAnimationActive={false}
             name="850hPaの湿度"
+            connectNulls
+          />
+        )}
+        {showHumidity925hPa && (
+          <Line
+            yAxisId="humidity925hPa"
+            type="monotone"
+            dataKey="humidity925hPa"
+            stroke={SECONDARY_SERIES_COLOR.humidity925hPa}
+            strokeDasharray="4 1 2 2"
+            strokeOpacity={isDay === false ? 0.72 : 1}
+            strokeWidth={2}
+            dot={false}
+            isAnimationActive={false}
+            name="925hPaの湿度"
             connectNulls
           />
         )}
