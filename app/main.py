@@ -1,9 +1,10 @@
 """最小の FastAPI アプリ。ループが一周することの確認が目的。"""
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 
 from app.observability import init_sentry
 from app.weather import (
+    WeatherSeriesFetchError,
     fetch_forecast,
     fetch_hourly_series,
     fetch_yesterday_precipitation,
@@ -79,7 +80,14 @@ def weather_series(
     絞り込みに関係なく常にフルで返す。
     """
     label_list = [label.strip() for label in labels.split(",") if label.strip()] if labels else None
-    return format_hourly_series(fetch_hourly_series(), labels=label_list)
+    try:
+        series = fetch_hourly_series()
+    except WeatherSeriesFetchError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"error": str(exc), "failed_at": exc.failed_at.isoformat()},
+        ) from exc
+    return format_hourly_series(series, labels=label_list)
 
 
 @app.get("/weather/series/fields")
