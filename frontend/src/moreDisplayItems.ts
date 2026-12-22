@@ -17,6 +17,7 @@ export { TomorrowForecast } from "./TomorrowForecast";
 export { TemperatureMean } from "./TemperatureMean";
 export { DewPoint } from "./DewPoint";
 export { WetBulbTemperature } from "./WetBulbTemperature";
+export { Temperature80m } from "./Temperature80m";
 export { TemperatureDiffGroundAloft } from "./TemperatureDiffGroundAloft";
 export { HumiditySparkline } from "./HumiditySparkline";
 export { HumidityRange } from "./HumidityRange";

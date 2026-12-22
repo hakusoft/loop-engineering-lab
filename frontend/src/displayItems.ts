@@ -83,6 +83,7 @@ export const DISPLAY_ITEMS: DisplayItem[] = [
   { category: "気温", component: lazyMoreItem("TemperatureMean"), tier: "more", group: "気温の統計" },
   { category: "気温", component: lazyMoreItem("DewPoint"), tier: "more", group: "結露・湿り" },
   { category: "気温", component: lazyMoreItem("WetBulbTemperature"), tier: "more", group: "結露・湿り" },
+  { category: "気温", component: lazyMoreItem("Temperature80m"), tier: "more", group: "高度別" },
   { category: "気温", component: lazyMoreItem("TemperatureDiffGroundAloft"), tier: "more", group: "高度別" },
 
   { category: "風", component: Wind, tier: "primary" },
