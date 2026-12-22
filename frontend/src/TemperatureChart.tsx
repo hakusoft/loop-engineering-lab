@@ -1165,8 +1165,9 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
   const isNarrow = useIsNarrowViewport();
   const tickFontSize = isNarrow ? 17 : 12;
   // スマホでは軸の数字だけでなく気温の線自体も見分けにくいという声（Issue #526）を受け、
-  // 主系列（気温）の線をスマホ幅のときだけ太くする。
-  const temperatureLineWidth = isNarrow ? 3 : 2;
+  // 主系列（気温）の線をスマホ幅のときだけ太くする。3pxでもまだ細いという声
+  // （Issue #761）を受け、スマホ幅のときの太さをさらに上げる。
+  const temperatureLineWidth = isNarrow ? 4 : 2;
   const axisWidth = isNarrow ? 68 : 56;
   // 目盛りを拡大した分、右端のラベルが枠からはみ出さないよう余白も広げる。
   const chartRightMargin = isNarrow ? 40 : 24;
