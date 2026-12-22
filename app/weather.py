@@ -340,6 +340,7 @@ CURRENT_FIELDS = [
     "visibility",
     "freezing_level_height",
     "dew_point_2m",
+    "temperature_80m",
     "temperature_850hPa",
     "vapour_pressure_deficit",
     "wet_bulb_temperature_2m",
@@ -508,6 +509,7 @@ FIELD_CATEGORIES: dict[str, str] = {
     "apparent_temperature_max": "気温",
     "apparent_temperature_min": "気温",
     "apparent_temperature_mean": "気温",
+    "temperature_80m": "気温",
     "temperature_aloft": "気温",
     "temperature_diff_ground_aloft": "気温",
     "vapor_pressure_deficit": "気温",
@@ -584,6 +586,7 @@ _UNCONFIRMED_FIELD_NULL_REASON = (
 )
 
 NULLABLE_FIELD_REASONS: dict[str, str] = {
+    "temperature_80m": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_aloft": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_diff_ground_aloft": (
         "temperature_aloft が null のときは地上気温との差を計算できないため null になります"
@@ -623,6 +626,7 @@ FIELD_UNITS: dict[str, str] = {
     "apparent_temperature_max": "°C",
     "apparent_temperature_min": "°C",
     "apparent_temperature_mean": "°C",
+    "temperature_80m": "°C",
     "temperature_aloft": "°C",
     "temperature_diff_ground_aloft": "°C",
     "vapor_pressure_deficit": "kPa",
@@ -1047,6 +1051,15 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
         "apparent_temperature_mean": {
             "value": daily["apparent_temperature_mean"][0],
             "unit": daily_units.get("apparent_temperature_mean", "°C"),
+        },
+        "temperature_80m": {
+            # 今の気温と並べて上空(80m)の気温も見たいという声を受けて追加する
+            # （Issue #762）。/weather/series では既に同じ項目を系列として
+            # 返しているが、/weather の現在値には無かった。temperature_850hPa
+            # と同様、実 API での応答確認ができていないため .get() で読み、
+            # 無ければ None を返す。
+            "value": current.get("temperature_80m"),
+            "unit": units.get("temperature_80m", "°C"),
         },
         "temperature_aloft": {
             # temperature_850hPa は今回新規に要求した項目で、実 API での応答確認が

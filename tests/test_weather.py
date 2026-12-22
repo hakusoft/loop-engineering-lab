@@ -84,6 +84,7 @@ STUB_RESPONSE = {
         "visibility": "m",
         "freezing_level_height": "m",
         "dew_point_2m": "°C",
+        "temperature_80m": "°C",
         "temperature_850hPa": "°C",
         "vapour_pressure_deficit": "kPa",
         "wet_bulb_temperature_2m": "°C",
@@ -125,6 +126,7 @@ STUB_RESPONSE = {
         "visibility": 24140.0,
         "freezing_level_height": 4800.0,
         "dew_point_2m": 22.6,
+        "temperature_80m": 27.6,
         "temperature_850hPa": 15.9,
         "vapour_pressure_deficit": 1.42,
         "wet_bulb_temperature_2m": 24.3,
@@ -217,6 +219,7 @@ def test_format_forecast_maps_values_and_units():
     assert result["temperature"] == {"value": 28.4, "unit": "°C"}
     assert result["apparent_temperature"] == {"value": 33.1, "unit": "°C"}
     assert result["dew_point"] == {"value": 22.6, "unit": "°C"}
+    assert result["temperature_80m"] == {"value": 27.6, "unit": "°C"}
     assert result["temperature_aloft"] == {"value": 15.9, "unit": "°C"}
     assert result["temperature_diff_ground_aloft"]["unit"] == "°C"
     assert result["temperature_diff_ground_aloft"]["value"] == pytest.approx(12.5)
@@ -1612,6 +1615,25 @@ def test_format_forecast_tolerates_missing_precipitation_probability_min():
     result = format_forecast(raw)
 
     assert result["precipitation_probability_min"]["value"] is None
+
+
+def test_format_forecast_tolerates_missing_temperature_80m():
+    """temperature_80m が current に無くても TypeError にしない。
+
+    この項目は実 API での応答を確認できないまま追加した（Issue #762）。
+    temperature_aloft と異なり差分の計算をしないため、value が None に
+    なることだけを確認する。
+    """
+    raw = {
+        **STUB_RESPONSE,
+        "current": {
+            k: v for k, v in STUB_RESPONSE["current"].items() if k != "temperature_80m"
+        },
+    }
+
+    result = format_forecast(raw)
+
+    assert result["temperature_80m"]["value"] is None
 
 
 def test_format_forecast_tolerates_missing_temperature_850hpa():
