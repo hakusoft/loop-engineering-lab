@@ -446,6 +446,9 @@ HOURLY_FIELDS = [
     "showers",
     "snowfall",
     "snow_depth",
+    # 積雪の深さ(snow_depth)はあるが、雪に変わる高さ自体は見れなかったという
+    # 声を受けて追加する（Issue #597）。
+    "snowfall_height",
     "precipitation_probability",
     "et0_fao_evapotranspiration",
     "evapotranspiration",
@@ -771,6 +774,7 @@ SERIES_LABEL_CATEGORIES: dict[str, str] = {
     "にわか雨量": "降水・湿度",
     "降雪量": "降水・湿度",
     "積雪の深さ": "降水・湿度",
+    "雪に変わる高さ": "降水・湿度",
     "降水確率": "降水・湿度",
     "蒸発散量": "降水・湿度",
     "実蒸発散量": "降水・湿度",
@@ -1829,6 +1833,9 @@ def format_hourly_series(
             _series("showers", "にわか雨量", "mm"),
             _series("snowfall", "降雪量", "cm"),
             _series("snow_depth", "積雪の深さ", "m"),
+            # 積雪の深さは見られる一方、雪に変わる高さ(snowfall_height)が無い
+            # という声を受けて追加する（Issue #597）。
+            _series("snowfall_height", "雪に変わる高さ", "m"),
             _series("precipitation_probability", "降水確率", "%"),
             _series("et0_fao_evapotranspiration", "蒸発散量", "mm"),
             _series("evapotranspiration", "実蒸発散量", "mm"),
