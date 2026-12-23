@@ -531,6 +531,7 @@ STUB_SERIES = {
         "showers": "mm",
         "snowfall": "cm",
         "snow_depth": "m",
+        "snowfall_height": "m",
         "precipitation_probability": "%",
         "et0_fao_evapotranspiration": "mm",
         "evapotranspiration": "mm",
@@ -622,6 +623,7 @@ STUB_SERIES = {
         "showers": [0.0, 0.0, 0.8],
         "snowfall": [0.0, 0.0, 0.0],
         "snow_depth": [0.02, 0.02, 0.03],
+        "snowfall_height": [1800.0, 1750.0, 1700.0],
         "precipitation_probability": [10, 30, 60],
         "et0_fao_evapotranspiration": [0.1, 0.2, 0.3],
         "evapotranspiration": [0.3, 0.5, 0.9],
@@ -827,6 +829,7 @@ def test_series_keeps_units_separate_for_split_axes():
     showers = by_label["にわか雨量"]
     snow = by_label["降雪量"]
     snow_depth = by_label["積雪の深さ"]
+    snowfall_height = by_label["雪に変わる高さ"]
     precipitation_probability = by_label["降水確率"]
     evapotranspiration = by_label["蒸発散量"]
     evapotranspiration_actual = by_label["実蒸発散量"]
@@ -949,6 +952,8 @@ def test_series_keeps_units_separate_for_split_axes():
     assert snow["unit"] == "cm"
     assert snow_depth["label"] == "積雪の深さ"
     assert snow_depth["unit"] == "m"
+    assert snowfall_height["label"] == "雪に変わる高さ"
+    assert snowfall_height["unit"] == "m"
     assert precipitation_probability["label"] == "降水確率"
     assert precipitation_probability["unit"] == "%"
     assert evapotranspiration["label"] == "蒸発散量"
@@ -1077,6 +1082,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     showers = by_label["にわか雨量"]
     snow = by_label["降雪量"]
     snow_depth = by_label["積雪の深さ"]
+    snowfall_height = by_label["雪に変わる高さ"]
     precipitation_probability = by_label["降水確率"]
     evapotranspiration = by_label["蒸発散量"]
     evapotranspiration_actual = by_label["実蒸発散量"]
@@ -1159,6 +1165,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     assert (showers["min"], showers["max"]) == (0.0, 0.8)
     assert (snow["min"], snow["max"]) == (0.0, 0.0)
     assert (snow_depth["min"], snow_depth["max"]) == (0.02, 0.03)
+    assert (snowfall_height["min"], snowfall_height["max"]) == (1700.0, 1800.0)
     assert (precipitation_probability["min"], precipitation_probability["max"]) == (10, 60)
     assert (evapotranspiration["min"], evapotranspiration["max"]) == (0.1, 0.3)
     assert (evapotranspiration_actual["min"], evapotranspiration_actual["max"]) == (0.3, 0.9)
@@ -2390,6 +2397,7 @@ def test_hourly_series_are_all_requested_fields():
         "にわか雨量": "showers",
         "降雪量": "snowfall",
         "積雪の深さ": "snow_depth",
+        "雪に変わる高さ": "snowfall_height",
         "降水確率": "precipitation_probability",
         "気圧": "surface_pressure",
         "海面気圧": "pressure_msl",
