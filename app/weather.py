@@ -924,7 +924,7 @@ def fetch_hourly_series(
         )
         response.raise_for_status()
     except httpx.HTTPError as exc:
-        raise WeatherSeriesFetchError(datetime.now()) from exc
+        raise WeatherSeriesFetchError(datetime.now(JST)) from exc
     return response.json()
 
 

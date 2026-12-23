@@ -2759,4 +2759,9 @@ def test_fetch_hourly_series_raises_weather_series_fetch_error_on_request_failur
         fetch_hourly_series()
 
     assert "取得に失敗しました" in str(excinfo.value)
-    assert excinfo.value.failed_at is not None
+    # naive な datetime.now() だと本番(UTC)で「JST」ラベルの時刻が9時間ずれる
+    # ため、JST のタイムゾーン情報を持つことを確認する。
+    assert excinfo.value.failed_at.tzinfo is not None
+    assert excinfo.value.failed_at.utcoffset() == weather_module.JST.utcoffset(
+        excinfo.value.failed_at
+    )
