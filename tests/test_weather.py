@@ -8,9 +8,13 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 import pytest
 
+import app.weather as weather_module
 from app.weather import (
+    WeatherSeriesFetchError,
+    fetch_hourly_series,
     summarize_day,
     daily_representative_condition,
     thunderstorm_hours,
@@ -2769,3 +2773,27 @@ def test_weather_field_metadata_returns_categories_and_nullable_reasons():
     assert "location_name" not in result["units"]
     assert result["unit_descriptions"]["hPa"] == "ヘクトパスカル"
     assert result["unit_descriptions"]["km/h"] == "時速キロメートル"
+
+
+def test_fetch_hourly_series_raises_weather_series_fetch_error_on_request_failure(monkeypatch):
+    """Open-Meteo への通信が失敗したら、分かりやすいメッセージと失敗時刻を持つ
+
+    WeatherSeriesFetchError を送出する（Issue #755）。もともとのエラーが
+    そっけなかった、という声を受けての対応。
+    """
+
+    def raise_connect_error(*args, **kwargs):
+        raise httpx.ConnectError("boom")
+
+    monkeypatch.setattr(weather_module.httpx, "get", raise_connect_error)
+
+    with pytest.raises(WeatherSeriesFetchError) as excinfo:
+        fetch_hourly_series()
+
+    assert "取得に失敗しました" in str(excinfo.value)
+    # naive な datetime.now() だと本番(UTC)で「JST」ラベルの時刻が9時間ずれる
+    # ため、JST のタイムゾーン情報を持つことを確認する。
+    assert excinfo.value.failed_at.tzinfo is not None
+    assert excinfo.value.failed_at.utcoffset() == weather_module.JST.utcoffset(
+        excinfo.value.failed_at
+    )

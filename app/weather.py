@@ -895,6 +895,22 @@ SOLAR_PANEL_TILT_DEGREES = 30
 SOLAR_PANEL_AZIMUTH_DEGREES = 0
 
 
+class WeatherSeriesFetchError(Exception):
+    """fetch_hourly_series が Open-Meteo への通信に失敗したときに送出する。
+
+    エラーメッセージがそっけない、失敗時刻も知りたいという声を受けて、
+    分かりやすいメッセージと failed_at を持たせる（Issue #755）。
+    """
+
+    def __init__(self, failed_at: datetime):
+        self.failed_at = failed_at
+        super().__init__(
+            "気象データ(Open-Meteo)の取得に失敗しました"
+            f"（{failed_at.strftime('%Y-%m-%d %H:%M JST')}）。"
+            "しばらく待って再度お試しください。"
+        )
+
+
 def fetch_hourly_series(
     latitude: float = DEFAULT_LATITUDE,
     longitude: float = DEFAULT_LONGITUDE,
@@ -902,20 +918,23 @@ def fetch_hourly_series(
     timeout: float = 10.0,
 ) -> dict[str, Any]:
     """気温と湿度の時系列を取得する。ここだけがネットワークに触る。"""
-    response = httpx.get(
-        OPEN_METEO_URL,
-        params={
-            "latitude": latitude,
-            "longitude": longitude,
-            "hourly": ",".join(HOURLY_FIELDS),
-            "past_days": past_days,
-            "forecast_days": 1,
-            "tilt": SOLAR_PANEL_TILT_DEGREES,
-            "azimuth": SOLAR_PANEL_AZIMUTH_DEGREES,
-        },
-        timeout=timeout,
-    )
-    response.raise_for_status()
+    try:
+        response = httpx.get(
+            OPEN_METEO_URL,
+            params={
+                "latitude": latitude,
+                "longitude": longitude,
+                "hourly": ",".join(HOURLY_FIELDS),
+                "past_days": past_days,
+                "forecast_days": 1,
+                "tilt": SOLAR_PANEL_TILT_DEGREES,
+                "azimuth": SOLAR_PANEL_AZIMUTH_DEGREES,
+            },
+            timeout=timeout,
+        )
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        raise WeatherSeriesFetchError(datetime.now(JST)) from exc
     return response.json()
 
 
