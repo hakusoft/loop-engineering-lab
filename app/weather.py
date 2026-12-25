@@ -321,6 +321,7 @@ CURRENT_FIELDS = [
     "temperature_2m",
     "relative_humidity_2m",
     "relative_humidity_850hPa",
+    "relative_humidity_925hPa",
     "wind_speed_10m",
     "wind_direction_10m",
     "wind_gusts_10m",
@@ -531,6 +532,7 @@ FIELD_CATEGORIES: dict[str, str] = {
     "humidity_mean": "降水・湿度",
     "humidity_aloft": "降水・湿度",
     "humidity_diff_ground_aloft": "降水・湿度",
+    "humidity_aloft_925hpa": "降水・湿度",
     "soil_temperature": "降水・湿度",
     "soil_temperature_deep": "降水・湿度",
     "soil_temperature_deeper": "降水・湿度",
@@ -598,6 +600,7 @@ NULLABLE_FIELD_REASONS: dict[str, str] = {
     "humidity_diff_ground_aloft": (
         "humidity_aloft が null のときは地上湿度との差を計算できないため null になります"
     ),
+    "humidity_aloft_925hpa": _UNCONFIRMED_FIELD_NULL_REASON,
     "soil_temperature_deep": _UNCONFIRMED_FIELD_NULL_REASON,
     "soil_temperature_deeper": _UNCONFIRMED_FIELD_NULL_REASON,
     "soil_temperature_deepest": _UNCONFIRMED_FIELD_NULL_REASON,
@@ -646,6 +649,7 @@ FIELD_UNITS: dict[str, str] = {
     "humidity_mean": "%",
     "humidity_aloft": "%",
     "humidity_diff_ground_aloft": "%",
+    "humidity_aloft_925hpa": "%",
     "soil_temperature": "°C",
     "soil_temperature_deep": "°C",
     "soil_temperature_deeper": "°C",
@@ -1014,6 +1018,10 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
     # と同じ方針）。
     humidity_aloft_value = current.get("relative_humidity_850hPa")
 
+    # relative_humidity_925hPa も同様に実 API での応答確認ができていないため、
+    # .get() で読む（humidity_aloft_value と同じ方針）（Issue #766）。
+    humidity_aloft_925_value = current.get("relative_humidity_925hPa")
+
     # 日射量が夜間にもごく小さい正の値（1〜2 W/m²程度）で残ることがあるという
     # 声を受け、_zero_uv_index_at_night と同じ考え方で is_day を使って補正する
     # （Issue #692）。current["is_day"] は CURRENT_FIELDS に常に含まれる。
@@ -1193,6 +1201,10 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
                 else None
             ),
             "unit": "%",
+        },
+        "humidity_aloft_925hpa": {
+            "value": _round_humidity(humidity_aloft_925_value),
+            "unit": units.get("relative_humidity_925hPa", "%"),
         },
         "wind_speed": {
             "value": _round_wind_speed(current["wind_speed_10m"]),

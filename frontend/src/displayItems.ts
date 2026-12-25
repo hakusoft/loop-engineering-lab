@@ -93,6 +93,7 @@ export const DISPLAY_ITEMS: DisplayItem[] = [
   { category: "降水・湿度", component: lazyMoreItem("HumidityRange"), tier: "more", group: "湿度の統計" },
   { category: "降水・湿度", component: lazyMoreItem("HumidityMean"), tier: "more", group: "湿度の統計" },
   { category: "降水・湿度", component: lazyMoreItem("HumidityDiffGroundAloft"), tier: "more", group: "湿度の統計" },
+  { category: "降水・湿度", component: lazyMoreItem("HumidityAloft925hPa"), tier: "more", group: "湿度の統計" },
   { category: "降水・湿度", component: Precipitation, tier: "primary" },
   { category: "降水・湿度", component: lazyMoreItem("PrecipitationType"), tier: "more", group: "降水の種類" },
   { category: "降水・湿度", component: lazyMoreItem("Showers"), tier: "more", group: "降水の種類" },
