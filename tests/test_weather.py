@@ -71,6 +71,7 @@ STUB_RESPONSE = {
         "temperature_2m": "°C",
         "relative_humidity_2m": "%",
         "relative_humidity_850hPa": "%",
+        "relative_humidity_925hPa": "%",
         "wind_speed_10m": "km/h",
         "wind_direction_10m": "°",
         "wind_gusts_10m": "km/h",
@@ -111,6 +112,7 @@ STUB_RESPONSE = {
         "temperature_2m": 28.4,
         "relative_humidity_2m": 71,
         "relative_humidity_850hPa": 58.4,
+        "relative_humidity_925hPa": 65.2,
         "wind_speed_10m": 12.3,
         "wind_direction_10m": 250,
         "wind_gusts_10m": 24.8,
@@ -280,6 +282,7 @@ def test_format_forecast_maps_values_and_units():
     assert result["humidity_aloft"] == {"value": 58.4, "unit": "%"}
     assert result["humidity_diff_ground_aloft"]["unit"] == "%"
     assert result["humidity_diff_ground_aloft"]["value"] == pytest.approx(12.6)
+    assert result["humidity_aloft_925hpa"] == {"value": 65.2, "unit": "%"}
     assert result["precipitation_probability"] == {
         "value": 20,
         "unit": "%",
@@ -1688,6 +1691,26 @@ def test_format_forecast_tolerates_missing_relative_humidity_850hpa():
 
     assert result["humidity_aloft"]["value"] is None
     assert result["humidity_diff_ground_aloft"]["value"] is None
+
+
+def test_format_forecast_tolerates_missing_relative_humidity_925hpa():
+    """relative_humidity_925hPa が current に無くても TypeError にしない。
+
+    relative_humidity_850hPa と同じ理由（実 API での応答未確認）で .get() で
+    読んでおり、無いときは humidity_aloft_925hpa が None を返す（Issue #766）。
+    """
+    raw = {
+        **STUB_RESPONSE,
+        "current": {
+            k: v
+            for k, v in STUB_RESPONSE["current"].items()
+            if k != "relative_humidity_925hPa"
+        },
+    }
+
+    result = format_forecast(raw)
+
+    assert result["humidity_aloft_925hpa"]["value"] is None
 
 
 def test_format_forecast_tolerates_missing_direct_normal_irradiance():

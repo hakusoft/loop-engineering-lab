@@ -23,6 +23,7 @@ export { HumiditySparkline } from "./HumiditySparkline";
 export { HumidityRange } from "./HumidityRange";
 export { HumidityMean } from "./HumidityMean";
 export { HumidityDiffGroundAloft } from "./HumidityDiffGroundAloft";
+export { HumidityAloft925hPa } from "./HumidityAloft925hPa";
 export { PrecipitationType } from "./PrecipitationType";
 export { Showers } from "./Showers";
 export { PrecipitationProbabilityMean } from "./PrecipitationProbabilityMean";
