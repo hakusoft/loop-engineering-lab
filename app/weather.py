@@ -325,6 +325,8 @@ CURRENT_FIELDS = [
     "wind_speed_10m",
     "wind_direction_10m",
     "wind_gusts_10m",
+    "wind_speed_80m",
+    "wind_direction_80m",
     "apparent_temperature",
     "precipitation",
     "rain",
@@ -523,6 +525,8 @@ FIELD_CATEGORIES: dict[str, str] = {
     "wind_speed": "風",
     "wind_direction": "風",
     "wind_gusts": "風",
+    "wind_speed_80m": "風",
+    "wind_direction_80m": "風",
     "wind_speed_max": "風",
     "wind_gusts_max": "風",
     "wind_direction_dominant": "風",
@@ -592,6 +596,8 @@ _UNCONFIRMED_FIELD_NULL_REASON = (
 
 NULLABLE_FIELD_REASONS: dict[str, str] = {
     "temperature_80m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_speed_80m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_direction_80m": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_aloft": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_diff_ground_aloft": (
         "temperature_aloft が null のときは地上気温との差を計算できないため null になります"
@@ -640,6 +646,8 @@ FIELD_UNITS: dict[str, str] = {
     "wind_speed": "km/h",
     "wind_direction": "°",
     "wind_gusts": "km/h",
+    "wind_speed_80m": "km/h",
+    "wind_direction_80m": "°",
     "wind_speed_max": "km/h",
     "wind_gusts_max": "km/h",
     "wind_direction_dominant": "°",
@@ -1022,6 +1030,11 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
     # .get() で読む（humidity_aloft_value と同じ方針）（Issue #766）。
     humidity_aloft_925_value = current.get("relative_humidity_925hPa")
 
+    # wind_direction_80m も同様に実 API での応答確認ができていないため、
+    # コンパス方位に変換する前に None かどうかを見ておく（temperature_aloft_value
+    # と同じ方針）（Issue #768）。
+    wind_direction_80m_value = current.get("wind_direction_80m")
+
     # 日射量が夜間にもごく小さい正の値（1〜2 W/m²程度）で残ることがあるという
     # 声を受け、_zero_uv_index_at_night と同じ考え方で is_day を使って補正する
     # （Issue #692）。current["is_day"] は CURRENT_FIELDS に常に含まれる。
@@ -1219,6 +1232,27 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
         "wind_gusts": {
             "value": _round_wind_speed(current["wind_gusts_10m"]),
             "unit": units.get("wind_gusts_10m", "km/h"),
+        },
+        "wind_speed_80m": {
+            # 上空(80m)の風も今の値として見たいという声を受けて追加する
+            # （Issue #768）。temperature_80m と同様、実 API での応答確認が
+            # できていないため .get() で読み、無ければ None を返す。
+            "value": _round_wind_speed(current.get("wind_speed_80m")),
+            "unit": units.get("wind_speed_80m", "km/h"),
+        },
+        "wind_direction_80m": {
+            "value": wind_direction_80m_value,
+            "unit": units.get("wind_direction_80m", "°"),
+            "compass": (
+                _compass_direction(wind_direction_80m_value)
+                if wind_direction_80m_value is not None
+                else None
+            ),
+            "abbreviation": (
+                _compass_abbreviation(wind_direction_80m_value)
+                if wind_direction_80m_value is not None
+                else None
+            ),
         },
         "wind_speed_max": {
             "value": _round_wind_speed(daily["wind_speed_10m_max"][0]),
