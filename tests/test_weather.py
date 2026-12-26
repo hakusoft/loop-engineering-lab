@@ -66,6 +66,9 @@ STUB_RESPONSE = {
     "latitude": 35.68,
     "longitude": 139.76,
     "elevation": 40.0,
+    "timezone": "Asia/Tokyo",
+    "timezone_abbreviation": "GMT+9",
+    "utc_offset_seconds": 32400,
     "current_units": {
         "time": "iso8601",
         "temperature_2m": "°C",
@@ -344,6 +347,11 @@ def test_format_forecast_maps_values_and_units():
     assert result["prefecture_name_romaji"] == "Tokyo"
     assert result["city_name_romaji"] == "Chiyoda"
     assert result["elevation"] == {"value": 40.0, "unit": "m"}
+    assert result["timezone"] == {
+        "name": "Asia/Tokyo",
+        "abbreviation": "GMT+9",
+        "utc_offset_seconds": 32400,
+    }
 
 
 def test_format_yesterday_precipitation_reads_first_day_as_yesterday():
@@ -1406,6 +1414,11 @@ def test_format_forecast_falls_back_when_units_missing():
     assert result["prefecture_name_romaji"] == "Tokyo"
     assert result["city_name_romaji"] == "Chiyoda"
     assert result["elevation"] == {"value": 40.0, "unit": "m"}
+    assert result["timezone"] == {
+        "name": "Asia/Tokyo",
+        "abbreviation": "GMT+9",
+        "utc_offset_seconds": 32400,
+    }
 
 
 def test_format_forecast_maps_is_day_false_at_night():
