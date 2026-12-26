@@ -504,6 +504,7 @@ FIELD_CATEGORIES: dict[str, str] = {
     "city_name_romaji": "位置情報",
     "coordinates": "位置情報",
     "elevation": "位置情報",
+    "timezone": "位置情報",
     "temperature": "気温",
     "apparent_temperature": "気温",
     "dew_point": "気温",
@@ -1419,6 +1420,15 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
         "elevation": {
             "value": raw["elevation"],
             "unit": "m",
+        },
+        # 海外の友人と時間の話をするときにUTCとの差を知りたいという声を受けて
+        # 追加する（Issue #772）。Open-Meteoへの問い合わせ自体は既に
+        # timezone=Asia/Tokyo 済みで、生レスポンスのtimezone系のキーは
+        # 常に揃っている（地点が固定のため欠測の心配はない）。
+        "timezone": {
+            "name": raw["timezone"],
+            "abbreviation": raw["timezone_abbreviation"],
+            "utc_offset_seconds": raw["utc_offset_seconds"],
         },
     }
 
