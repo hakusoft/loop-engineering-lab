@@ -75,6 +75,8 @@ STUB_RESPONSE = {
         "wind_speed_10m": "km/h",
         "wind_direction_10m": "°",
         "wind_gusts_10m": "km/h",
+        "wind_speed_80m": "km/h",
+        "wind_direction_80m": "°",
         "apparent_temperature": "°C",
         "precipitation": "mm",
         "rain": "mm",
@@ -116,6 +118,8 @@ STUB_RESPONSE = {
         "wind_speed_10m": 12.3,
         "wind_direction_10m": 250,
         "wind_gusts_10m": 24.8,
+        "wind_speed_80m": 18.6,
+        "wind_direction_80m": 230,
         "apparent_temperature": 33.1,
         "precipitation": 0.0,
         "rain": 0.0,
@@ -249,6 +253,13 @@ def test_format_forecast_maps_values_and_units():
         "abbreviation": "WSW",
     }
     assert result["wind_gusts"] == {"value": 24.8, "unit": "km/h"}
+    assert result["wind_speed_80m"] == {"value": 18.6, "unit": "km/h"}
+    assert result["wind_direction_80m"] == {
+        "value": 230,
+        "unit": "°",
+        "compass": "南西",
+        "abbreviation": "SW",
+    }
     assert result["precipitation"] == {"value": 0.0, "unit": "mm"}
     assert result["rain"] == {"value": 0.0, "unit": "mm"}
     assert result["showers"] == {"value": 0.0, "unit": "mm"}
@@ -1552,6 +1563,28 @@ def test_format_forecast_tolerates_missing_soil_moisture_deeper():
     result = format_forecast(raw)
 
     assert result["soil_moisture_deeper"]["value"] is None
+
+
+def test_format_forecast_tolerates_missing_wind_80m():
+    """wind_speed_80m / wind_direction_80m が current に無くても KeyError にしない。
+
+    temperature_80m と同様、実 API での応答確認ができていないまま追加した項目
+    （Issue #768）。Open-Meteo が実際にはこれらのキーを返さない可能性を
+    排除できないため、#164 / #67-#68 と同型の KeyError を避けて None を返す。
+    """
+    raw = {
+        **STUB_RESPONSE,
+        "current": {
+            k: v
+            for k, v in STUB_RESPONSE["current"].items()
+            if k not in ("wind_speed_80m", "wind_direction_80m")
+        },
+    }
+
+    result = format_forecast(raw)
+
+    assert result["wind_speed_80m"]["value"] is None
+    assert result["wind_direction_80m"] == {"value": None, "unit": "°", "compass": None, "abbreviation": None}
 
 
 def test_format_forecast_tolerates_missing_soil_moisture_deepest():
