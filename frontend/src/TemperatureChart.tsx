@@ -2717,7 +2717,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
           <Line
             yAxisId="geopotentialHeight200hPa"
             type="monotone"
-            dataKey="geopotentialHeight300hPa"
+            dataKey="geopotentialHeight200hPa"
             stroke="#fdba74"
             strokeDasharray="4 2 1 2"
             strokeOpacity={isDay === false ? 0.72 : 1}
