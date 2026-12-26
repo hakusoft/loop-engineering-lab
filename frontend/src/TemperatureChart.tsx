@@ -35,6 +35,7 @@ function toChartData(data: SeriesResponse) {
   const geopotentialHeight500hPa = data.series.find((s) => s.label === "500hPaの高度");
   const geopotentialHeight400hPa = data.series.find((s) => s.label === "400hPaの高度");
   const geopotentialHeight300hPa = data.series.find((s) => s.label === "300hPaの高度");
+  const geopotentialHeight200hPa = data.series.find((s) => s.label === "200hPaの高度");
   const soilTemperature0cm = data.series.find((s) => s.label === "土の温度(地表)");
   const soilTemperature6cm = data.series.find((s) => s.label === "土の温度(6cm)");
   const soilTemperature18cm = data.series.find((s) => s.label === "土の温度(18cm)");
@@ -126,6 +127,7 @@ function toChartData(data: SeriesResponse) {
       geopotentialHeight500hPa: undefined,
       geopotentialHeight400hPa: undefined,
       geopotentialHeight300hPa: undefined,
+      geopotentialHeight200hPa: undefined,
       soilTemperature0cm: undefined,
       soilTemperature6cm: undefined,
       soilTemperature18cm: undefined,
@@ -212,6 +214,7 @@ function toChartData(data: SeriesResponse) {
     geopotentialHeight500hPa: geopotentialHeight500hPa?.values[i] ?? null,
     geopotentialHeight400hPa: geopotentialHeight400hPa?.values[i] ?? null,
     geopotentialHeight300hPa: geopotentialHeight300hPa?.values[i] ?? null,
+    geopotentialHeight200hPa: geopotentialHeight200hPa?.values[i] ?? null,
     soilTemperature0cm: soilTemperature0cm?.values[i] ?? null,
     soilTemperature6cm: soilTemperature6cm?.values[i] ?? null,
     soilTemperature18cm: soilTemperature18cm?.values[i] ?? null,
@@ -301,6 +304,7 @@ function toChartData(data: SeriesResponse) {
     geopotentialHeight500hPa,
     geopotentialHeight400hPa,
     geopotentialHeight300hPa,
+    geopotentialHeight200hPa,
     soilTemperature0cm,
     soilTemperature6cm,
     soilTemperature18cm,
@@ -763,6 +767,7 @@ const SECONDARY_SERIES = [
   { key: "geopotentialHeight500hPa", label: "500hPaの高度", category: "環境" },
   { key: "geopotentialHeight400hPa", label: "400hPaの高度", category: "環境" },
   { key: "geopotentialHeight300hPa", label: "300hPaの高度", category: "環境" },
+  { key: "geopotentialHeight200hPa", label: "200hPaの高度", category: "環境" },
   { key: "uvIndex", label: "紫外線指数", category: "環境" },
   { key: "shortwaveRadiation", label: "日射量", category: "環境" },
   { key: "globalTiltedIrradiance", label: "傾斜面日射量(発電目安)", category: "環境" },
@@ -873,6 +878,7 @@ const SECONDARY_SERIES_COLOR: Record<SecondarySeriesKey, string> = {
   geopotentialHeight500hPa: "#c2410c",
   geopotentialHeight400hPa: "#ea580c",
   geopotentialHeight300hPa: "#fb923c",
+  geopotentialHeight200hPa: "#fdba74",
   uvIndex: "#ffd43b",
   shortwaveRadiation: "#fd7e14",
   globalTiltedIrradiance: "#d9480f",
@@ -1096,6 +1102,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
     geopotentialHeight500hPa,
     geopotentialHeight400hPa,
     geopotentialHeight300hPa,
+    geopotentialHeight200hPa,
     soilTemperature0cm,
     soilTemperature6cm,
     soilTemperature18cm,
@@ -1241,6 +1248,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             return Boolean(geopotentialHeight400hPa);
           case "geopotentialHeight300hPa":
             return Boolean(geopotentialHeight300hPa);
+          case "geopotentialHeight200hPa":
+            return Boolean(geopotentialHeight200hPa);
           case "soilTemperature0cm":
             return Boolean(soilTemperature0cm);
           case "soilTemperature6cm":
@@ -1380,6 +1389,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
       geopotentialHeight500hPa,
       geopotentialHeight400hPa,
       geopotentialHeight300hPa,
+      geopotentialHeight200hPa,
       soilTemperature0cm,
       soilTemperature6cm,
       soilTemperature18cm,
@@ -1523,6 +1533,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
     geopotentialHeight400hPa && visibleSecondary.has("geopotentialHeight400hPa");
   const showGeopotentialHeight300hPa =
     geopotentialHeight300hPa && visibleSecondary.has("geopotentialHeight300hPa");
+  const showGeopotentialHeight200hPa =
+    geopotentialHeight200hPa && visibleSecondary.has("geopotentialHeight200hPa");
   const showSoilTemperature0cm = soilTemperature0cm && visibleSecondary.has("soilTemperature0cm");
   const showSoilTemperature6cm = soilTemperature6cm && visibleSecondary.has("soilTemperature6cm");
   const showSoilTemperature18cm = soilTemperature18cm && visibleSecondary.has("soilTemperature18cm");
@@ -2230,6 +2242,13 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             domain={[0, Math.max(geopotentialHeight300hPa!.max ?? 0, 1) + 50]}
           />
         )}
+        {showGeopotentialHeight200hPa && (
+          <YAxis
+            yAxisId="geopotentialHeight200hPa"
+            hide
+            domain={[0, Math.max(geopotentialHeight200hPa!.max ?? 0, 1) + 50]}
+          />
+        )}
         {showShortwaveRadiation && (
           // 日射量（W/m²）も他系列と単位・スケールが違うので、独立した軸にする。
           <YAxis
@@ -2297,6 +2316,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
                     ? geopotentialHeight400hPa?.unit
                   : name === "300hPaの高度"
                     ? geopotentialHeight300hPa?.unit
+                  : name === "200hPaの高度"
+                    ? geopotentialHeight200hPa?.unit
                   : name === "土の温度(地表)"
                     ? soilTemperature0cm?.unit
                   : name === "土の温度(6cm)"
@@ -2689,6 +2710,21 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             dot={false}
             isAnimationActive={false}
             name="300hPaの高度"
+            connectNulls
+          />
+        )}
+        {showGeopotentialHeight200hPa && (
+          <Line
+            yAxisId="geopotentialHeight200hPa"
+            type="monotone"
+            dataKey="geopotentialHeight300hPa"
+            stroke="#fdba74"
+            strokeDasharray="4 2 1 2"
+            strokeOpacity={isDay === false ? 0.72 : 1}
+            strokeWidth={2}
+            dot={false}
+            isAnimationActive={false}
+            name="200hPaの高度"
             connectNulls
           />
         )}
