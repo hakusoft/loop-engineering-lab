@@ -535,6 +535,7 @@ STUB_SERIES = {
         "geopotential_height_500hPa": "m",
         "geopotential_height_400hPa": "m",
         "geopotential_height_300hPa": "m",
+        "geopotential_height_200hPa": "m",
         "soil_temperature_0cm": "°C",
         "soil_temperature_6cm": "°C",
         "soil_temperature_18cm": "°C",
@@ -627,6 +628,7 @@ STUB_SERIES = {
         "geopotential_height_500hPa": [5820.0, 5805.0, 5790.0],
         "geopotential_height_400hPa": [7340.0, 7320.0, 7300.0],
         "geopotential_height_300hPa": [9220.0, 9195.0, 9170.0],
+        "geopotential_height_200hPa": [11800.0, 11770.0, 11740.0],
         "soil_temperature_0cm": [29.8, 28.6, 27.1],
         "soil_temperature_6cm": [27.5, 27.0, 26.4],
         "soil_temperature_18cm": [25.2, 25.0, 24.8],
@@ -835,6 +837,7 @@ def test_series_keeps_units_separate_for_split_axes():
     geopotential_height_500hPa = by_label["500hPaの高度"]
     geopotential_height_400hPa = by_label["400hPaの高度"]
     geopotential_height_300hPa = by_label["300hPaの高度"]
+    geopotential_height_200hPa = by_label["200hPaの高度"]
     soil_temperature_0cm = by_label["土の温度(地表)"]
     soil_temperature_6cm = by_label["土の温度(6cm)"]
     soil_temperature_18cm = by_label["土の温度(18cm)"]
@@ -938,6 +941,8 @@ def test_series_keeps_units_separate_for_split_axes():
     assert geopotential_height_400hPa["unit"] == "m"
     assert geopotential_height_300hPa["label"] == "300hPaの高度"
     assert geopotential_height_300hPa["unit"] == "m"
+    assert geopotential_height_200hPa["label"] == "200hPaの高度"
+    assert geopotential_height_200hPa["unit"] == "m"
     assert soil_temperature_0cm["label"] == "土の温度(地表)"
     assert soil_temperature_0cm["unit"] == "°C"
     assert soil_temperature_6cm["label"] == "土の温度(6cm)"
@@ -1088,6 +1093,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     geopotential_height_500hPa = by_label["500hPaの高度"]
     geopotential_height_400hPa = by_label["400hPaの高度"]
     geopotential_height_300hPa = by_label["300hPaの高度"]
+    geopotential_height_200hPa = by_label["200hPaの高度"]
     soil_temperature_0cm = by_label["土の温度(地表)"]
     soil_temperature_6cm = by_label["土の温度(6cm)"]
     soil_temperature_18cm = by_label["土の温度(18cm)"]
@@ -1171,6 +1177,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     assert (geopotential_height_500hPa["min"], geopotential_height_500hPa["max"]) == (5790.0, 5820.0)
     assert (geopotential_height_400hPa["min"], geopotential_height_400hPa["max"]) == (7300.0, 7340.0)
     assert (geopotential_height_300hPa["min"], geopotential_height_300hPa["max"]) == (9170.0, 9220.0)
+    assert (geopotential_height_200hPa["min"], geopotential_height_200hPa["max"]) == (11740.0, 11800.0)
     assert (soil_temperature_0cm["min"], soil_temperature_0cm["max"]) == (27.1, 29.8)
     assert (soil_temperature_6cm["min"], soil_temperature_6cm["max"]) == (26.4, 27.5)
     assert (soil_temperature_18cm["min"], soil_temperature_18cm["max"]) == (24.8, 25.2)
