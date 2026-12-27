@@ -762,8 +762,10 @@ export default function App() {
         } as CSSProperties
       }
     >
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "baseline" }}>
+      <div
+        style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap" }}
+      >
+        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap" }}>
           {/* 気温カテゴリ内（Condition.tsx）のアイコンはスマホだと目立たないという
               声を受け、ページ最上部にも大きく表示する（Issue #577）。現在の天気
               （Condition.tsx と同じ formatConditionIcon）を使う。 */}
@@ -791,7 +793,7 @@ export default function App() {
               {formatObservedAt(weatherState.data.observed_at)}
             </span>
           )}
-          <h1 style={{ fontSize: 20, marginBottom: 4 }}>東京の天気（48時間）</h1>
+          <h1 style={{ fontSize: 20, marginBottom: 4, whiteSpace: "nowrap" }}>東京の天気（48時間）</h1>
           <span style={{ marginLeft: 10 }}>
             <DateWeekday />
           </span>
