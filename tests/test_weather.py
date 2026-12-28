@@ -29,6 +29,7 @@ from app.weather import (
     FIELD_CATEGORIES,
     FIELD_UNITS,
     UNIT_DESCRIPTIONS,
+    UNIT_DESCRIPTIONS_EN,
     NULLABLE_FIELD_REASONS,
     SERIES_LABEL_CATEGORIES,
     weather_field_metadata,
@@ -57,6 +58,7 @@ from app.weather import (
     _dedupe_consecutive_hours,
     _to_utc_timestamp,
     filter_weather_fields,
+    format_fetch_duration_ms,
     format_forecast,
     format_hourly_series,
     format_yesterday_precipitation,
@@ -2811,6 +2813,26 @@ def test_unit_descriptions_cover_every_non_empty_field_unit():
     assert unit_symbols <= set(UNIT_DESCRIPTIONS.keys())
 
 
+def test_unit_descriptions_en_cover_every_non_empty_field_unit():
+    """UNIT_DESCRIPTIONS_EN も同様に FIELD_UNITS の単位記号を全てカバーする。
+
+    海外の友達にも見せたいという声を受けて追加した英語版（Issue #784）。
+    test_unit_descriptions_cover_every_non_empty_field_unit と同じ方針。
+    """
+    unit_symbols = {unit for unit in FIELD_UNITS.values() if unit}
+    assert unit_symbols <= set(UNIT_DESCRIPTIONS_EN.keys())
+
+
+def test_format_fetch_duration_ms_rounds_to_one_decimal():
+    """format_fetch_duration_ms() が秒をミリ秒に変換し、小数第1位に丸める。
+
+    取得にどのくらい時間かかったか知りたいという声を受けて追加する
+    （Issue #784）。
+    """
+    assert format_fetch_duration_ms(0.1234) == {"value": 123.4, "unit": "ms"}
+    assert format_fetch_duration_ms(0) == {"value": 0.0, "unit": "ms"}
+
+
 def test_series_label_categories_cover_every_format_hourly_series_label():
     """SERIES_LABEL_CATEGORIES に format_hourly_series() の全系列のラベルがある。
 
@@ -2849,6 +2871,8 @@ def test_weather_field_metadata_returns_categories_and_nullable_reasons():
     assert "location_name" not in result["units"]
     assert result["unit_descriptions"]["hPa"] == "ヘクトパスカル"
     assert result["unit_descriptions"]["km/h"] == "時速キロメートル"
+    assert result["unit_descriptions_en"]["hPa"] == "hectopascals"
+    assert result["unit_descriptions_en"]["km/h"] == "kilometers per hour"
 
 
 def test_fetch_hourly_series_raises_weather_series_fetch_error_on_request_failure(monkeypatch):
