@@ -411,6 +411,7 @@ HOURLY_FIELDS = [
     "temperature_180m",
     "temperature_1000hPa",
     "temperature_925hPa",
+    "temperature_850hPa",
     "temperature_700hPa",
     "temperature_600hPa",
     "temperature_500hPa",
@@ -752,6 +753,7 @@ SERIES_LABEL_CATEGORIES: dict[str, str] = {
     "上空の気温(180m)": "気温",
     "1000hPaの気温": "気温",
     "925hPaの気温": "気温",
+    "850hPaの気温": "気温",
     "700hPaの気温": "気温",
     "600hPaの気温": "気温",
     "500hPaの気温": "気温",
@@ -1845,6 +1847,10 @@ def format_hourly_series(
             _series("temperature_180m", "上空の気温(180m)", "°C"),
             _series("temperature_1000hPa", "1000hPaの気温", "°C"),
             _series("temperature_925hPa", "925hPaの気温", "°C"),
+            # 湿度・風は既に850hPaの系列があり（relative_humidity_850hPa、
+            # wind_speed_850hPa）、気温の現在値(temperature_850hPa)も既にある
+            # 一方、時系列だけ無いという声を受けて追加する（Issue #780）。
+            _series("temperature_850hPa", "850hPaの気温", "°C"),
             # 風は700hPaまで系列があり、湿度も700hPaの系列が既にある
             # （relative_humidity_700hPa、Issue #502）一方、気温だけ700hPaが
             # 無いという声を受けて追加する（Issue #533）。

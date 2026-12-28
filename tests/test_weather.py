@@ -521,6 +521,7 @@ STUB_SERIES = {
         "temperature_180m": "°C",
         "temperature_1000hPa": "°C",
         "temperature_925hPa": "°C",
+        "temperature_850hPa": "°C",
         "temperature_700hPa": "°C",
         "temperature_600hPa": "°C",
         "temperature_500hPa": "°C",
@@ -614,6 +615,7 @@ STUB_SERIES = {
         "temperature_180m": [23.4, 22.7, 22.2],
         "temperature_1000hPa": [27.0, 26.3, 25.7],
         "temperature_925hPa": [23.6, 23.0, 22.5],
+        "temperature_850hPa": [17.0, 16.5, 16.0],
         "temperature_700hPa": [10.4, 9.8, 9.1],
         "temperature_600hPa": [4.1, 3.6, 3.0],
         "temperature_500hPa": [-4.2, -4.8, -5.3],
@@ -823,6 +825,7 @@ def test_series_keeps_units_separate_for_split_axes():
     temperature_180m = by_label["上空の気温(180m)"]
     temperature_1000hPa = by_label["1000hPaの気温"]
     temperature_925hPa = by_label["925hPaの気温"]
+    temperature_850hPa = by_label["850hPaの気温"]
     temperature_700hPa = by_label["700hPaの気温"]
     temperature_600hPa = by_label["600hPaの気温"]
     temperature_500hPa = by_label["500hPaの気温"]
@@ -913,6 +916,8 @@ def test_series_keeps_units_separate_for_split_axes():
     assert temperature_1000hPa["unit"] == "°C"
     assert temperature_925hPa["label"] == "925hPaの気温"
     assert temperature_925hPa["unit"] == "°C"
+    assert temperature_850hPa["label"] == "850hPaの気温"
+    assert temperature_850hPa["unit"] == "°C"
     assert temperature_700hPa["label"] == "700hPaの気温"
     assert temperature_700hPa["unit"] == "°C"
     assert temperature_600hPa["label"] == "600hPaの気温"
@@ -1079,6 +1084,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     temperature_180m = by_label["上空の気温(180m)"]
     temperature_1000hPa = by_label["1000hPaの気温"]
     temperature_925hPa = by_label["925hPaの気温"]
+    temperature_850hPa = by_label["850hPaの気温"]
     temperature_700hPa = by_label["700hPaの気温"]
     temperature_600hPa = by_label["600hPaの気温"]
     temperature_500hPa = by_label["500hPaの気温"]
@@ -1163,6 +1169,7 @@ def test_series_exposes_min_max_for_axis_scaling():
     assert (temperature_180m["min"], temperature_180m["max"]) == (22.2, 23.4)
     assert (temperature_1000hPa["min"], temperature_1000hPa["max"]) == (25.7, 27.0)
     assert (temperature_925hPa["min"], temperature_925hPa["max"]) == (22.5, 23.6)
+    assert (temperature_850hPa["min"], temperature_850hPa["max"]) == (16.0, 17.0)
     assert (temperature_700hPa["min"], temperature_700hPa["max"]) == (9.1, 10.4)
     assert (temperature_600hPa["min"], temperature_600hPa["max"]) == (3.0, 4.1)
     assert (temperature_500hPa["min"], temperature_500hPa["max"]) == (-5.3, -4.2)
@@ -2465,6 +2472,7 @@ def test_hourly_series_are_all_requested_fields():
         "上空の気温(180m)": "temperature_180m",
         "1000hPaの気温": "temperature_1000hPa",
         "925hPaの気温": "temperature_925hPa",
+        "850hPaの気温": "temperature_850hPa",
         "700hPaの気温": "temperature_700hPa",
         "600hPaの気温": "temperature_600hPa",
         "凍結高度": "freezing_level_height",
