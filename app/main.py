@@ -1,5 +1,7 @@
 """最小の FastAPI アプリ。ループが一周することの確認が目的。"""
 
+import time
+
 from fastapi import FastAPI, HTTPException, Query
 
 from app.observability import init_sentry
@@ -9,6 +11,7 @@ from app.weather import (
     fetch_hourly_series,
     fetch_yesterday_precipitation,
     filter_weather_fields,
+    format_fetch_duration_ms,
     format_forecast,
     format_hourly_series,
     format_yesterday_precipitation,
@@ -43,9 +46,15 @@ def weather(
 
     項目が多く重いという声を受け、fields でよく使う項目だけに絞れる軽量
     オプションを設ける（Issue #740）。
+
+    取得にどのくらい時間かかったか知りたいという声を受け、Open-Meteo への
+    問い合わせ（fetch_forecast + fetch_yesterday_precipitation の合計）に
+    かかった時間を fetch_duration_ms として返す（Issue #784）。
     """
+    start = time.perf_counter()
     data = format_forecast(fetch_forecast())
     data.update(format_yesterday_precipitation(fetch_yesterday_precipitation()))
+    data["fetch_duration_ms"] = format_fetch_duration_ms(time.perf_counter() - start)
     field_list = [f.strip() for f in fields.split(",") if f.strip()] if fields else None
     return filter_weather_fields(data, field_list)
 

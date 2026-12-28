@@ -309,6 +309,16 @@ def _seconds_to_hours(seconds: float | None) -> float | None:
     return seconds / 3600 if seconds is not None else None
 
 
+def format_fetch_duration_ms(elapsed_seconds: float) -> dict[str, Any]:
+    """Open-Meteo への問い合わせにかかった時間を fetch_duration_ms の形にする。
+
+    取得にどのくらい時間かかったか知りたいという声を受けて追加する
+    （Issue #784）。計測自体（time.perf_counter）はネットワークに触る
+    main.py 側で行い、ここでは秒→ミリ秒の変換と丸めだけを担う。
+    """
+    return {"value": round(elapsed_seconds * 1000, 1), "unit": "ms"}
+
+
 # Open-Meteo に要求する項目。1 項目 1 行で書く。
 #
 # 以前はカンマ区切りの文字列を暗黙の連結で組み立てていたが、項目を足す変更が
@@ -724,18 +734,40 @@ UNIT_DESCRIPTIONS: dict[str, str] = {
 }
 
 
+# 単位の簡単な説明(UNIT_DESCRIPTIONS)は日本語のみだったが、海外の友達にも
+# 見せたいという声を受け、英語版も返せるようにする（Issue #784）。キーは
+# UNIT_DESCRIPTIONS と同じ単位記号の集合。
+UNIT_DESCRIPTIONS_EN: dict[str, str] = {
+    "m": "meters",
+    "°C": "degrees Celsius",
+    "kPa": "kilopascals",
+    "km/h": "kilometers per hour",
+    "°": "degrees (compass bearing, 0 is north)",
+    "%": "percent",
+    "m³/m³": "cubic meters per cubic meter (volume fraction)",
+    "mm": "millimeters",
+    "h": "hours",
+    "cm": "centimeters",
+    "hPa": "hectopascals",
+    "W/m²": "watts per square meter",
+    "MJ/m²": "megajoules per square meter",
+}
+
+
 def weather_field_metadata() -> dict[str, Any]:
     """/weather の各項目について、カテゴリ・null になり得る理由・単位を返す。
 
     /weather 自体のレスポンス構造は変えず、別のエンドポイントとして提供する
     （Issue #605）。単位(units)は後から追加した（Issue #681）。単位記号の
     簡単な説明(unit_descriptions)はさらに後から追加した（Issue #736）。
+    英語版(unit_descriptions_en)はさらに後から追加した（Issue #784）。
     """
     return {
         "categories": dict(FIELD_CATEGORIES),
         "nullable_fields": dict(NULLABLE_FIELD_REASONS),
         "units": dict(FIELD_UNITS),
         "unit_descriptions": dict(UNIT_DESCRIPTIONS),
+        "unit_descriptions_en": dict(UNIT_DESCRIPTIONS_EN),
     }
 
 
