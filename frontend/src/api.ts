@@ -140,6 +140,15 @@ export type WeatherResponse = {
   wind_speed: { value: number; unit: string };
   wind_direction: { value: number; unit: string; compass: string; abbreviation: string };
   wind_direction_dominant: { value: number; unit: string; compass: string; abbreviation: string };
+  // 実 API での応答未確認の項目（temperature_80m と同じ方針）。取れないときは
+  // value が null になるので、表示側で必ず null を扱う。
+  wind_speed_80m: { value: number | null; unit: string };
+  wind_direction_80m: {
+    value: number | null;
+    unit: string;
+    compass: string | null;
+    abbreviation: string | null;
+  };
   wind_speed_max: { value: number; unit: string };
   wind_gusts: { value: number; unit: string };
   wind_gusts_max: { value: number; unit: string };
