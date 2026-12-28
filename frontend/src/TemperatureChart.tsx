@@ -2565,7 +2565,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
           <Line
             yAxisId="temperature"
             type="monotone"
-            dataKey="temperature925hPa"
+            dataKey="temperature850hPa"
             stroke="#9c2b6e"
             strokeOpacity={isDay === false ? 0.72 : 1}
             strokeDasharray="3 3"
