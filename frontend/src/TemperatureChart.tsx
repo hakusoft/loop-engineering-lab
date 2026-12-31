@@ -30,6 +30,7 @@ function toChartData(data: SeriesResponse) {
   const temperature500hPa = data.series.find((s) => s.label === "500hPaの気温");
   const temperature400hPa = data.series.find((s) => s.label === "400hPaの気温");
   const temperature300hPa = data.series.find((s) => s.label === "300hPaの気温");
+  const temperature200hPa = data.series.find((s) => s.label === "200hPaの気温");
   const freezingLevel = data.series.find((s) => s.label === "凍結高度");
   const geopotentialHeight700hPa = data.series.find((s) => s.label === "700hPaの高度");
   const geopotentialHeight600hPa = data.series.find((s) => s.label === "600hPaの高度");
@@ -123,6 +124,7 @@ function toChartData(data: SeriesResponse) {
       temperature500hPa: undefined,
       temperature400hPa: undefined,
       temperature300hPa: undefined,
+      temperature200hPa: undefined,
       freezingLevel: undefined,
       geopotentialHeight700hPa: undefined,
       geopotentialHeight600hPa: undefined,
@@ -211,6 +213,7 @@ function toChartData(data: SeriesResponse) {
     temperature500hPa: temperature500hPa?.values[i] ?? null,
     temperature400hPa: temperature400hPa?.values[i] ?? null,
     temperature300hPa: temperature300hPa?.values[i] ?? null,
+    temperature200hPa: temperature200hPa?.values[i] ?? null,
     freezingLevel: freezingLevel?.values[i] ?? null,
     geopotentialHeight700hPa: geopotentialHeight700hPa?.values[i] ?? null,
     geopotentialHeight600hPa: geopotentialHeight600hPa?.values[i] ?? null,
@@ -302,6 +305,7 @@ function toChartData(data: SeriesResponse) {
     temperature500hPa,
     temperature400hPa,
     temperature300hPa,
+    temperature200hPa,
     freezingLevel,
     geopotentialHeight700hPa,
     geopotentialHeight600hPa,
@@ -736,6 +740,7 @@ const SECONDARY_SERIES = [
   { key: "temperature500hPa", label: "500hPaの気温", category: "気温" },
   { key: "temperature400hPa", label: "400hPaの気温", category: "気温" },
   { key: "temperature300hPa", label: "300hPaの気温", category: "気温" },
+  { key: "temperature200hPa", label: "200hPaの気温", category: "気温" },
   { key: "apparentTemperature", label: "体感温度", category: "気温" },
   { key: "dewPoint", label: "露点温度", category: "気温" },
   { key: "wetBulbTemperature", label: "湿球温度", category: "気温" },
@@ -846,6 +851,7 @@ const SECONDARY_SERIES_COLOR: Record<SecondarySeriesKey, string> = {
   temperature500hPa: "#e8590c",
   temperature400hPa: "#1864ab",
   temperature300hPa: "#087f5b",
+  temperature200hPa: "#be4bdb",
   apparentTemperature: "",
   dewPoint: "#20c997",
   wetBulbTemperature: "#e8590c",
@@ -1103,6 +1109,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
     temperature500hPa,
     temperature400hPa,
     temperature300hPa,
+    temperature200hPa,
     freezingLevel,
     geopotentialHeight700hPa,
     geopotentialHeight600hPa,
@@ -1245,6 +1252,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             return Boolean(temperature400hPa);
           case "temperature300hPa":
             return Boolean(temperature300hPa);
+          case "temperature200hPa":
+            return Boolean(temperature200hPa);
           case "freezingLevel":
             return Boolean(freezingLevel);
           case "geopotentialHeight700hPa":
@@ -1392,6 +1401,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
       temperature500hPa,
       temperature400hPa,
       temperature300hPa,
+      temperature200hPa,
       freezingLevel,
       geopotentialHeight700hPa,
       geopotentialHeight600hPa,
@@ -1532,6 +1542,7 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
   const showTemperature500hPa = temperature500hPa && visibleSecondary.has("temperature500hPa");
   const showTemperature400hPa = temperature400hPa && visibleSecondary.has("temperature400hPa");
   const showTemperature300hPa = temperature300hPa && visibleSecondary.has("temperature300hPa");
+  const showTemperature200hPa = temperature200hPa && visibleSecondary.has("temperature200hPa");
   const showFreezingLevel = freezingLevel && visibleSecondary.has("freezingLevel");
   const showGeopotentialHeight700hPa =
     geopotentialHeight700hPa && visibleSecondary.has("geopotentialHeight700hPa");
@@ -2316,6 +2327,8 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
                     ? temperature400hPa?.unit
                   : name === "300hPaの気温"
                     ? temperature300hPa?.unit
+                  : name === "200hPaの気温"
+                    ? temperature200hPa?.unit
                   : name === "凍結高度"
                     ? freezingLevel?.unit
                   : name === "700hPaの高度"
@@ -2647,6 +2660,20 @@ export function TemperatureChart({ data, isDay }: { data: SeriesResponse; isDay?
             dot={false}
             isAnimationActive={false}
             name="300hPaの気温"
+            connectNulls
+          />
+        )}
+        {showTemperature200hPa && (
+          <Line
+            yAxisId="temperature"
+            type="monotone"
+            dataKey="temperature200hPa"
+            stroke="#be4bdb"
+            strokeDasharray="3 3"
+            strokeWidth={2}
+            dot={false}
+            isAnimationActive={false}
+            name="200hPaの気温"
             connectNulls
           />
         )}
