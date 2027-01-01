@@ -82,6 +82,10 @@ STUB_RESPONSE = {
         "wind_gusts_10m": "km/h",
         "wind_speed_80m": "km/h",
         "wind_direction_80m": "°",
+        "wind_speed_120m": "km/h",
+        "wind_direction_120m": "°",
+        "wind_speed_180m": "km/h",
+        "wind_direction_180m": "°",
         "apparent_temperature": "°C",
         "precipitation": "mm",
         "rain": "mm",
@@ -97,6 +101,8 @@ STUB_RESPONSE = {
         "freezing_level_height": "m",
         "dew_point_2m": "°C",
         "temperature_80m": "°C",
+        "temperature_120m": "°C",
+        "temperature_180m": "°C",
         "temperature_850hPa": "°C",
         "vapour_pressure_deficit": "kPa",
         "wet_bulb_temperature_2m": "°C",
@@ -125,6 +131,10 @@ STUB_RESPONSE = {
         "wind_gusts_10m": 24.8,
         "wind_speed_80m": 18.6,
         "wind_direction_80m": 230,
+        "wind_speed_120m": 21.4,
+        "wind_direction_120m": 232,
+        "wind_speed_180m": 25.0,
+        "wind_direction_180m": 236,
         "apparent_temperature": 33.1,
         "precipitation": 0.0,
         "rain": 0.0,
@@ -142,6 +152,8 @@ STUB_RESPONSE = {
         "freezing_level_height": 4800.0,
         "dew_point_2m": 22.6,
         "temperature_80m": 27.6,
+        "temperature_120m": 24.2,
+        "temperature_180m": 23.4,
         "temperature_850hPa": 15.9,
         "vapour_pressure_deficit": 1.42,
         "wet_bulb_temperature_2m": 24.3,
@@ -235,6 +247,8 @@ def test_format_forecast_maps_values_and_units():
     assert result["apparent_temperature"] == {"value": 33.1, "unit": "°C"}
     assert result["dew_point"] == {"value": 22.6, "unit": "°C"}
     assert result["temperature_80m"] == {"value": 27.6, "unit": "°C"}
+    assert result["temperature_120m"] == {"value": 24.2, "unit": "°C"}
+    assert result["temperature_180m"] == {"value": 23.4, "unit": "°C"}
     assert result["temperature_aloft"] == {"value": 15.9, "unit": "°C"}
     assert result["temperature_diff_ground_aloft"]["unit"] == "°C"
     assert result["temperature_diff_ground_aloft"]["value"] == pytest.approx(12.5)
@@ -261,6 +275,20 @@ def test_format_forecast_maps_values_and_units():
     assert result["wind_speed_80m"] == {"value": 18.6, "unit": "km/h"}
     assert result["wind_direction_80m"] == {
         "value": 230,
+        "unit": "°",
+        "compass": "南西",
+        "abbreviation": "SW",
+    }
+    assert result["wind_speed_120m"] == {"value": 21.4, "unit": "km/h"}
+    assert result["wind_direction_120m"] == {
+        "value": 232,
+        "unit": "°",
+        "compass": "南西",
+        "abbreviation": "SW",
+    }
+    assert result["wind_speed_180m"] == {"value": 25.0, "unit": "km/h"}
+    assert result["wind_direction_180m"] == {
+        "value": 236,
         "unit": "°",
         "compass": "南西",
         "abbreviation": "SW",
@@ -1616,6 +1644,36 @@ def test_format_forecast_tolerates_missing_wind_80m():
     assert result["wind_direction_80m"] == {"value": None, "unit": "°", "compass": None, "abbreviation": None}
 
 
+def test_format_forecast_tolerates_missing_wind_120m_180m():
+    """wind_speed_120m / wind_direction_120m / wind_speed_180m / wind_direction_180m が
+    current に無くても KeyError にしない。
+
+    wind_speed_80m / wind_direction_80m と同様、実 API での応答確認ができていない
+    まま追加した項目（Issue #789）。
+    """
+    raw = {
+        **STUB_RESPONSE,
+        "current": {
+            k: v
+            for k, v in STUB_RESPONSE["current"].items()
+            if k
+            not in (
+                "wind_speed_120m",
+                "wind_direction_120m",
+                "wind_speed_180m",
+                "wind_direction_180m",
+            )
+        },
+    }
+
+    result = format_forecast(raw)
+
+    assert result["wind_speed_120m"]["value"] is None
+    assert result["wind_direction_120m"] == {"value": None, "unit": "°", "compass": None, "abbreviation": None}
+    assert result["wind_speed_180m"]["value"] is None
+    assert result["wind_direction_180m"] == {"value": None, "unit": "°", "compass": None, "abbreviation": None}
+
+
 def test_format_forecast_tolerates_missing_soil_moisture_deepest():
     """soil_moisture_9_to_27cm が current に無くても KeyError にしない。
 
@@ -1710,6 +1768,27 @@ def test_format_forecast_tolerates_missing_temperature_80m():
     result = format_forecast(raw)
 
     assert result["temperature_80m"]["value"] is None
+
+
+def test_format_forecast_tolerates_missing_temperature_120m_180m():
+    """temperature_120m / temperature_180m が current に無くても TypeError にしない。
+
+    temperature_80m と同様、実 API での応答を確認できないまま追加した項目
+    （Issue #789）。
+    """
+    raw = {
+        **STUB_RESPONSE,
+        "current": {
+            k: v
+            for k, v in STUB_RESPONSE["current"].items()
+            if k not in ("temperature_120m", "temperature_180m")
+        },
+    }
+
+    result = format_forecast(raw)
+
+    assert result["temperature_120m"]["value"] is None
+    assert result["temperature_180m"]["value"] is None
 
 
 def test_format_forecast_tolerates_missing_temperature_850hpa():
