@@ -62,4 +62,5 @@ export { Elevation } from "./Elevation";
 export { SunTimesRelative } from "./SunTimesRelative";
 export { DaylightDuration } from "./DaylightDuration";
 export { SunshineDuration } from "./SunshineDuration";
+export { TimezoneInfo } from "./TimezoneInfo";
 export { WindAloft80m } from "./WindAloft80m";
