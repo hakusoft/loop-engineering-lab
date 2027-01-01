@@ -56,6 +56,8 @@ export type WeatherResponse = {
   // 実 API での応答未確認の項目。取れないときは value が null になるので、
   // 表示側で必ず null を扱う。
   temperature_80m: { value: number | null; unit: string };
+  temperature_120m: { value: number | null; unit: string };
+  temperature_180m: { value: number | null; unit: string };
   temperature_aloft: { value: number | null; unit: string };
   temperature_diff_ground_aloft: { value: number | null; unit: string };
   temperature_max: { value: number; unit: string; date: string };
@@ -144,6 +146,21 @@ export type WeatherResponse = {
   // value が null になるので、表示側で必ず null を扱う。
   wind_speed_80m: { value: number | null; unit: string };
   wind_direction_80m: {
+    value: number | null;
+    unit: string;
+    compass: string | null;
+    abbreviation: string | null;
+  };
+  // 実 API での応答未確認の項目（wind_speed_80m / wind_direction_80m と同じ方針）。
+  wind_speed_120m: { value: number | null; unit: string };
+  wind_direction_120m: {
+    value: number | null;
+    unit: string;
+    compass: string | null;
+    abbreviation: string | null;
+  };
+  wind_speed_180m: { value: number | null; unit: string };
+  wind_direction_180m: {
     value: number | null;
     unit: string;
     compass: string | null;

@@ -337,6 +337,10 @@ CURRENT_FIELDS = [
     "wind_gusts_10m",
     "wind_speed_80m",
     "wind_direction_80m",
+    "wind_speed_120m",
+    "wind_direction_120m",
+    "wind_speed_180m",
+    "wind_direction_180m",
     "apparent_temperature",
     "precipitation",
     "rain",
@@ -354,6 +358,8 @@ CURRENT_FIELDS = [
     "freezing_level_height",
     "dew_point_2m",
     "temperature_80m",
+    "temperature_120m",
+    "temperature_180m",
     "temperature_850hPa",
     "vapour_pressure_deficit",
     "wet_bulb_temperature_2m",
@@ -529,6 +535,8 @@ FIELD_CATEGORIES: dict[str, str] = {
     "apparent_temperature_min": "気温",
     "apparent_temperature_mean": "気温",
     "temperature_80m": "気温",
+    "temperature_120m": "気温",
+    "temperature_180m": "気温",
     "temperature_aloft": "気温",
     "temperature_diff_ground_aloft": "気温",
     "vapor_pressure_deficit": "気温",
@@ -540,6 +548,10 @@ FIELD_CATEGORIES: dict[str, str] = {
     "wind_gusts": "風",
     "wind_speed_80m": "風",
     "wind_direction_80m": "風",
+    "wind_speed_120m": "風",
+    "wind_direction_120m": "風",
+    "wind_speed_180m": "風",
+    "wind_direction_180m": "風",
     "wind_speed_max": "風",
     "wind_gusts_max": "風",
     "wind_direction_dominant": "風",
@@ -611,6 +623,12 @@ NULLABLE_FIELD_REASONS: dict[str, str] = {
     "temperature_80m": _UNCONFIRMED_FIELD_NULL_REASON,
     "wind_speed_80m": _UNCONFIRMED_FIELD_NULL_REASON,
     "wind_direction_80m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "temperature_120m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "temperature_180m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_speed_120m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_direction_120m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_speed_180m": _UNCONFIRMED_FIELD_NULL_REASON,
+    "wind_direction_180m": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_aloft": _UNCONFIRMED_FIELD_NULL_REASON,
     "temperature_diff_ground_aloft": (
         "temperature_aloft が null のときは地上気温との差を計算できないため null になります"
@@ -652,6 +670,8 @@ FIELD_UNITS: dict[str, str] = {
     "apparent_temperature_min": "°C",
     "apparent_temperature_mean": "°C",
     "temperature_80m": "°C",
+    "temperature_120m": "°C",
+    "temperature_180m": "°C",
     "temperature_aloft": "°C",
     "temperature_diff_ground_aloft": "°C",
     "vapor_pressure_deficit": "kPa",
@@ -661,6 +681,10 @@ FIELD_UNITS: dict[str, str] = {
     "wind_gusts": "km/h",
     "wind_speed_80m": "km/h",
     "wind_direction_80m": "°",
+    "wind_speed_120m": "km/h",
+    "wind_direction_120m": "°",
+    "wind_speed_180m": "km/h",
+    "wind_direction_180m": "°",
     "wind_speed_max": "km/h",
     "wind_gusts_max": "km/h",
     "wind_direction_dominant": "°",
@@ -1072,6 +1096,12 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
     # と同じ方針）（Issue #768）。
     wind_direction_80m_value = current.get("wind_direction_80m")
 
+    # wind_direction_120m / wind_direction_180m も同様に実 API での応答確認が
+    # できていないため、.get() で読んでおく（wind_direction_80m_value と同じ
+    # 方針）（Issue #789）。
+    wind_direction_120m_value = current.get("wind_direction_120m")
+    wind_direction_180m_value = current.get("wind_direction_180m")
+
     # 日射量が夜間にもごく小さい正の値（1〜2 W/m²程度）で残ることがあるという
     # 声を受け、_zero_uv_index_at_night と同じ考え方で is_day を使って補正する
     # （Issue #692）。current["is_day"] は CURRENT_FIELDS に常に含まれる。
@@ -1141,6 +1171,18 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
             # 無ければ None を返す。
             "value": current.get("temperature_80m"),
             "unit": units.get("temperature_80m", "°C"),
+        },
+        "temperature_120m": {
+            # 80mの気温に続き、120mも今の値として見たいという声を受けて追加
+            # する（Issue #789）。temperature_80m と同様、実 API での応答確認が
+            # できていないため .get() で読み、無ければ None を返す。
+            "value": current.get("temperature_120m"),
+            "unit": units.get("temperature_120m", "°C"),
+        },
+        "temperature_180m": {
+            # temperature_120m と同様（Issue #789）。
+            "value": current.get("temperature_180m"),
+            "unit": units.get("temperature_180m", "°C"),
         },
         "temperature_aloft": {
             # temperature_850hPa は今回新規に要求した項目で、実 API での応答確認が
@@ -1288,6 +1330,46 @@ def format_forecast(raw: dict[str, Any]) -> dict[str, Any]:
             "abbreviation": (
                 _compass_abbreviation(wind_direction_80m_value)
                 if wind_direction_80m_value is not None
+                else None
+            ),
+        },
+        "wind_speed_120m": {
+            # 80mの風に続き、120mも今の値として見たいという声を受けて追加する
+            # （Issue #789）。wind_speed_80m と同様、実 API での応答確認が
+            # できていないため .get() で読み、無ければ None を返す。
+            "value": _round_wind_speed(current.get("wind_speed_120m")),
+            "unit": units.get("wind_speed_120m", "km/h"),
+        },
+        "wind_direction_120m": {
+            "value": wind_direction_120m_value,
+            "unit": units.get("wind_direction_120m", "°"),
+            "compass": (
+                _compass_direction(wind_direction_120m_value)
+                if wind_direction_120m_value is not None
+                else None
+            ),
+            "abbreviation": (
+                _compass_abbreviation(wind_direction_120m_value)
+                if wind_direction_120m_value is not None
+                else None
+            ),
+        },
+        "wind_speed_180m": {
+            # wind_speed_120m と同様（Issue #789）。
+            "value": _round_wind_speed(current.get("wind_speed_180m")),
+            "unit": units.get("wind_speed_180m", "km/h"),
+        },
+        "wind_direction_180m": {
+            "value": wind_direction_180m_value,
+            "unit": units.get("wind_direction_180m", "°"),
+            "compass": (
+                _compass_direction(wind_direction_180m_value)
+                if wind_direction_180m_value is not None
+                else None
+            ),
+            "abbreviation": (
+                _compass_abbreviation(wind_direction_180m_value)
+                if wind_direction_180m_value is not None
                 else None
             ),
         },
