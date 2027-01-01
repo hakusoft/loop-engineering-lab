@@ -149,5 +149,6 @@ export const DISPLAY_ITEMS: DisplayItem[] = [
   { category: "日照・時刻", component: lazyMoreItem("SunTimesRelative"), tier: "more", group: "日の出・日の入り" },
   { category: "日照・時刻", component: lazyMoreItem("DaylightDuration"), tier: "more", group: "日照時間" },
   { category: "日照・時刻", component: lazyMoreItem("SunshineDuration"), tier: "more", group: "日照時間" },
+  { category: "日照・時刻", component: lazyMoreItem("TimezoneInfo"), tier: "more", group: "タイムゾーン" },
   { category: "日照・時刻", component: ObservedAt, tier: "primary" },
 ];

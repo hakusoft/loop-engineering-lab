@@ -191,6 +191,10 @@ export type WeatherResponse = {
   prefecture_name_romaji: string;
   city_name_romaji: string;
   elevation: { value: number; unit: string };
+  // 海外の友人と時間の話をするときにUTCとの差を知りたいという声を受けて
+  // 追加された（Issue #772）。データには既にあったが画面にはまだ出ていなかった
+  // ため表示を追加する（Issue #790）。
+  timezone: { name: string; abbreviation: string; utc_offset_seconds: number };
 };
 
 export async function fetchSeries(): Promise<SeriesResponse> {
